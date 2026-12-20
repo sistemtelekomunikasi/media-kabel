@@ -367,7 +367,32 @@
   
     .diagram-box svg { width: 100%; height: auto; display: block; }
 
-  </style>
+
+    .quiz-q {
+      background: var(--surface); backdrop-filter: blur(12px);
+      border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 20px; margin-bottom: 14px; box-shadow: var(--shadow);
+    }
+    .quiz-q h4 { margin: 0 0 12px; font-size: 1rem; line-height: 1.45; }
+    .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+    .quiz-opt {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--line); background: var(--surface-2);
+      cursor: pointer; font-size: 0.92rem; transition: all 0.18s ease;
+    }
+    .quiz-opt:hover { border-color: var(--primary); transform: translateX(3px); }
+    .quiz-opt input { accent-color: var(--primary); margin: 0; }
+    .quiz-opt.correct { border-color: #16a34a; background: rgba(22, 163, 74, 0.14); font-weight: 700; }
+    .quiz-opt.wrong { border-color: #dc2626; background: rgba(220, 38, 38, 0.14); }
+    .quiz-fb {
+      margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-sm);
+      background: var(--surface-2); border-left: 3px solid var(--accent);
+      font-size: 0.86rem; color: var(--muted); display: none;
+    }
+    .quiz-fb.show { display: block; }
+
+    </style>
 </head>
 <body>
   <div class="layout">
@@ -382,6 +407,7 @@
         <button data-page="instalasi">Cara Instalasi</button>
         <button data-page="simulasi">Simulasi &amp; Satuan</button>
         <button data-page="pustaka">Pustaka &amp; Jurnal</button>
+        <button data-page="kuis">Kuis Interaktif</button>
       </nav>
       <div class="sidebar-foot">
         <button class="theme-toggle" id="themeBtn" type="button">Ganti Mode Gelap</button>
@@ -1178,7 +1204,32 @@
           <a href="https://www.matec-conferences.org/articles/matecconf/pdf/2019/29/matecconf_icsbe2019_05022.pdf" target="_blank" rel="noopener">Unduh PDF →</a>
         </div>
       </section>
-    </main>
+
+      <!-- ===== KUIS INTERAKTIF ===== -->
+      <section id="kuis" class="page">
+        <h2 class="sec-title">Kuis Interaktif Media Kabel</h2>
+        <p class="sec-sub">Uji pemahamanmu tentang anatomi kabel, standar pengkabelan, jarak transmisi, dan redaman sinyal.</p>
+
+        <div class="grid-4" style="margin-bottom:18px;">
+          <div class="stat-card"><div class="lbl">Jumlah Soal</div><div class="val">8 Soal</div></div>
+          <div class="stat-card"><div class="lbl">Skor Kamu</div><div class="val" id="quizScoreText">0 / 8</div></div>
+          <div class="stat-card"><div class="lbl">Terjawab</div><div class="val" id="quizAnsweredText">0 / 8</div></div>
+          <div class="stat-card"><div class="lbl">Status</div><div class="val" id="quizStatusText">Siap</div></div>
+        </div>
+
+        <div id="quizContainer"></div>
+
+        <div class="card" style="margin-top:18px;">
+          <div class="btn-row">
+            <button class="btn-primary" type="button" onclick="gradeQuiz()">Periksa Nilai Kuis</button>
+            <button class="btn-outline" type="button" onclick="retrySameQuiz()">Ulangi Kuis (Soal Sama)</button>
+            <button class="btn-outline" type="button" onclick="newQuizSet()">Soal Baru</button>
+          </div>
+          <div id="quizResultBox" class="out-box"></div>
+        </div>
+      </section>
+
+        </main>
   </div>
 
   <script>
@@ -1248,6 +1299,427 @@
         `Total rugi lintasan: ${totalLoss.toFixed(2)} dB (acuan sensitivitas ≥ -28 dBm).<br>` +
         `<span class="${ok ? "badge-ok" : "badge-bad"}">${ok ? "Layak (daya terima mencukupi)" : "Margin kurang — evaluasi daya/redaman"}</span>`;
     }
-  </script>
+
+    const quizBank = [
+      {
+        q: "Berapa jarak efektif maksimum segmen kabel UTP/STP standar (Cat 5e/6) tanpa repeater?",
+        opts: ["~50 meter", "~100 meter", "~500 meter", "~2 kilometer"],
+        ans: 1,
+        exp: "Batas acuan jarak segmen UTP/STP pada Ethernet umumnya ~100 meter."
+      },
+      {
+        q: "Lapisan tambahan apa yang membedakan STP dari UTP?",
+        opts: ["Inti kaca silika", "Pelindung foil/anyaman logam (shield)", "Konektor BNC khusus TV", "Penguat sinyal laser"],
+        ans: 1,
+        exp: "STP memiliki pembungkus foil atau anyaman logam untuk meredam interferensi elektromagnetik (EMI)."
+      },
+      {
+        q: "Urutan pin 1 dan 2 pada standar pengkabelan RJ-45 T568B adalah...",
+        opts: ["Putih-Hijau & Hijau", "Putih-Oranye & Oranye", "Biru & Putih-Biru", "Putih-Cokelat & Cokelat"],
+        ans: 1,
+        exp: "Pada T568B, pin 1 adalah Putih-Oranye dan pin 2 adalah Oranye."
+      },
+      {
+        q: "Konektor yang paling umum digunakan pada kabel Coaxial jaringan lama atau CCTV analog adalah...",
+        opts: ["RJ-45", "LC Duplex", "BNC / F-Type", "USB-C"],
+        ans: 2,
+        exp: "Kabel Coaxial umumnya memakai konektor BNC atau F-Type."
+      },
+      {
+        q: "Prinsip utama perambatan sinyal pada Fiber Optik adalah...",
+        opts: ["Induksi magnetik", "Total Internal Reflection (pantulan cahaya)", "Arus searah tegangan tinggi", "Modulasi AM/FM di udara"],
+        ans: 1,
+        exp: "Fiber Optik menyalurkan pulsa cahaya melalui pembiasan/pantulan internal total di dalam core."
+      },
+      {
+        q: "Jenis Fiber Optik yang paling sesuai untuk jarak puluhan kilometer dengan dispersi minimal adalah...",
+        opts: ["Multimode (MMF) 62,5 µm", "Singlemode (SMF) ~9 µm", "UTP Cat 6A", "Coaxial RG-58"],
+        ans: 1,
+        exp: "Singlemode Fiber (SMF) berinti ~9 µm memakai laser diode dan cocok untuk jarak jauh."
+      },
+      {
+        q: "Apa risiko utama jika kabel STP dipasang tanpa grounding yang tepat?",
+        opts: ["Kecepatan naik 10x lipat", "Berpotensi memicu ground loop / gangguan", "Warna jaket memudar", "Konektor mengunci otomatis"],
+        ans: 1,
+        exp: "Shield pada STP wajib di-grounding dengan benar agar tidak menimbulkan ground loop."
+      },
+      {
+        q: "Jika daya kirim Tx = 2 dBm dan total rugi lintasan = 14 dB, berapa daya terima (P_rx)?",
+        opts: ["16 dBm", "-12 dBm", "12 dBm", "-16 dBm"],
+        ans: 1,
+        exp: "<strong>Langkah hitung:</strong><br>1. Diketahui: P_tx = 2 dBm, Total Rugi = 14 dB.<br>2. Rumus: P_rx = P_tx − Total Rugi.<br>3. Hitung: P_rx = 2 − 14 = <strong>-12 dBm</strong>.<br>(Karena -12 dBm ≥ -28 dBm, daya terima masih memenuhi acuan sensitivitas)."
+      },
+      {
+        q: "Kategori kabel Twisted Pair yang mendukung 10 Gbps penuh hingga jarak 100 m (500 MHz) adalah...",
+        opts: ["Cat 5e", "Cat 6", "Cat 6A", "Cat 3"],
+        ans: 2,
+        exp: "Cat 6A mendukung 10 Gbps penuh pada jarak 100 m dengan bandwidth 500 MHz."
+      },
+      {
+        q: "Berapa rentang jarak efektif kabel Coaxial per segmen?",
+        opts: ["10–30 meter", "50–100 meter", "300–500 meter", "10–20 kilometer"],
+        ans: 2,
+        exp: "Kabel Coaxial umumnya memiliki jangkauan efektif 300–500 m per segmen."
+      },
+      {
+        q: "Lapisan Fiber Optik yang memiliki indeks bias lebih rendah untuk memantulkan cahaya kembali ke core disebut...",
+        opts: ["Outer Jacket", "Strength Member (Aramid)", "Cladding", "Coating"],
+        ans: 2,
+        exp: "Cladding mengelilingi core dengan indeks bias lebih rendah agar terjadi Total Internal Reflection."
+      },
+      {
+        q: "Komponen di sisi penerima (Rx) yang mengubah sinyal cahaya kembali menjadi sinyal listrik disebut...",
+        opts: ["LED / Laser Diode", "Photodiode / APD", "Crimping Tool", "Repeater Coaxial"],
+        ans: 1,
+        exp: "Photodiode / APD berperan sebagai konverter O/E (Optical to Electrical) di sisi penerima."
+      },
+      {
+        q: "Di dunia nyata, pasangan Tx dan Rx optik pada perangkat jaringan biasanya dikemas dalam satu modul yaitu...",
+        opts: ["Konektor BNC", "SFP / SFP+ Transceiver", "Tang Crimping", "LAN Tester"],
+        ans: 1,
+        exp: "SFP/SFP+ Transceiver, Media Converter, atau ONT mengemas Tx dan Rx dalam satu modul."
+      },
+      {
+        q: "Alat untuk menyambung dua ujung serat optik secara presisi dengan peleburan disebut...",
+        opts: ["LAN Tester", "Fusion Splicer", "Cable Stripper", "Tang Crimp RJ-45"],
+        ans: 1,
+        exp: "Fusion splicer digunakan untuk menyambung inti serat optik dengan peleburan presisi."
+      },
+      {
+        q: "Alat yang dipakai untuk memeriksa redaman dan titik gangguan di sepanjang jalur Fiber Optik adalah...",
+        opts: ["OTDR / Visual Fault Locator", "Multimeter analog", "BNC Terminator", "T568B Checker"],
+        ans: 0,
+        exp: "OTDR dan Visual Fault Locator (VFL) digunakan untuk menguji kualitas dan mencari titik patah pada serat optik."
+      },
+      {
+        q: "Pada instalasi RJ-45 standar T568B, warna kabel pada pin 4 dan pin 5 berturut-turut adalah...",
+        opts: ["Putih-Oranye & Oranye", "Biru & Putih-Biru", "Putih-Hijau & Hijau", "Putih-Cokelat & Cokelat"],
+        ans: 1,
+        exp: "Pada urutan T568B: pin 4 adalah Biru dan pin 5 adalah Putih-Biru."
+      },
+      {
+        q: "Berapa diameter inti (core) umum pada kabel Multimode Fiber (MMF)?",
+        opts: ["~9 µm", "50 / 62,5 µm", "125 µm", "2 mm"],
+        ans: 1,
+        exp: "Multimode Fiber (MMF) memiliki inti yang lebih lebar, yaitu 50 µm atau 62,5 µm."
+      },
+      {
+        q: "Apa fungsi utama serat aramid / Kevlar (strength member) di dalam kabel Fiber Optik?",
+        opts: ["Menyalurkan arus listrik", "Menahan gaya tarik agar serat kaca tidak putus", "Memantulkan cahaya ke core", "Mengurangi interferensi radio"],
+        ans: 1,
+        exp: "Strength member (serat aramid/Kevlar) melindungi serat kaca dari regangan atau tarikan mekanis."
+      },
+      {
+        q: "Satuan yang digunakan untuk menyatakan impedansi karakteristik kabel Coaxial (seperti 50 Ω / 75 Ω) adalah...",
+        opts: ["dBm", "Ohm (Ω)", "Hertz (Hz)", "Volt (V)"],
+        ans: 1,
+        exp: "Impedansi karakteristik diukur dalam satuan Ohm (Ω)."
+      },
+      {
+        q: "Mengapa kabel Fiber Optik dinilai lebih aman dari penyadapan fisik dibanding kabel tembaga?",
+        opts: ["Harganya lebih murah", "Tidak memancarkan radiasi elektromagnetik dan sulit disadap tanpa memutus sinyal", "Ukurannya sangat tebal", "Menggunakan tegangan listrik tinggi"],
+        ans: 1,
+        exp: "Fiber Optik membawa cahaya (bukan sinyal listrik) sehingga bebas EMI dan sulit disadap secara fisik tanpa mengganggu sinyal."
+      },
+      {
+        q: "Pada kalkulator redaman kabel tembaga, jika panjang segmen 80 m dengan redaman 20 dB/100 m, berapa total redamannya?",
+        opts: ["10 dB", "16 dB", "20 dB", "25 dB"],
+        ans: 1,
+        exp: "<strong>Langkah hitung:</strong><br>1. Diketahui: Panjang segmen = 80 m, Redaman = 20 dB per 100 m.<br>2. Rumus: Total Redaman = (Panjang / 100) × Redaman per 100 m.<br>3. Hitung: (80 / 100) × 20 = 0,8 × 20 = <strong>16 dB</strong>."
+      },
+      {
+        q: "Perangkat yang umum berada di sisi pengguna (rumah/gedung) pada jaringan FTTH untuk mengubah sinyal optik ke LAN adalah...",
+        opts: ["OLT", "ONT (Modem Fiber)", "DVR", "BNC Splitter"],
+        ans: 1,
+        exp: "ONT (Optical Network Terminal) adalah modem fiber di sisi pengguna yang terhubung ke OLT di ISP."
+      },
+      {
+        q: "Apa yang harus diperhatikan agar inti serat optik tidak patah saat penarikan kabel?",
+        opts: ["Mencelupkan ke air", "Menjaga radius tekuk (hindari tekukan tajam)", "Menggulung serapat mungkin", "Mengikat dengan kawat baja kuat"],
+        ans: 1,
+        exp: "Serat kaca rapuh jika ditekuk tajam; selalu jaga radius tekuk minimum saat instalasi."
+      },
+      {
+        q: "Apa arti satuan dBm pada perhitungan Link Budget serat optik?",
+        opts: ["Rasio panjang kabel", "Daya optik dalam desibel relatif terhadap 1 mW", "Kecepatan transfer dalam Megabit", "Jumlah pantulan per detik"],
+        ans: 1,
+        exp: "dBm menyatakan tingkat daya absolut secara logaritmik relatif terhadap 1 miliwatt (1 mW)."
+      },
+      {
+        q: "Jenis sinyal apa yang dirambatkan di dalam kabel UTP dan STP?",
+        opts: ["Pulsa cahaya laser", "Pulsa listrik diferensial", "Gelombang mikro di udara", "Sinar inframerah"],
+        ans: 1,
+        exp: "Kabel tembaga UTP dan STP menyalurkan data dalam bentuk pulsa listrik diferensial."
+      },
+      {
+        q: "Pada standar pengkabelan T568B, warna kabel pada pin 3 dan pin 6 adalah...",
+        opts: ["Putih-Oranye & Oranye", "Biru & Putih-Biru", "Putih-Hijau & Hijau", "Putih-Cokelat & Cokelat"],
+        ans: 2,
+        exp: "Pada urutan T568B, pin 3 adalah Putih-Hijau dan pin 6 adalah Hijau."
+      },
+      {
+        q: "Pada standar pengkabelan T568B, warna kabel pada pin 7 dan pin 8 adalah...",
+        opts: ["Putih-Oranye & Oranye", "Biru & Putih-Biru", "Putih-Hijau & Hijau", "Putih-Cokelat & Cokelat"],
+        ans: 3,
+        exp: "Pada urutan T568B, pin 7 adalah Putih-Cokelat dan pin 8 adalah Cokelat."
+      },
+      {
+        q: "Apa fungsi utama pilinan (twist) pada setiap pasang kabel Twisted Pair?",
+        opts: ["Menambah panjang kabel", "Mengurangi interferensi antar pasangan kabel (crosstalk)", "Menjadikan kabel tahan air", "Menggantikan fungsi konektor RJ-45"],
+        ans: 1,
+        exp: "Pilinan pada pasangan tembaga membantu meminimalkan interferensi elektromagnetik dan crosstalk."
+      },
+      {
+        q: "Kabel UTP Cat 5e umumnya memiliki bandwidth maksimum sebesar...",
+        opts: ["100 MHz", "250 MHz", "500 MHz", "2000 MHz"],
+        ans: 0,
+        exp: "UTP Cat 5e mendukung hingga 1 Gbps dengan bandwidth 100 MHz pada jarak 100 m."
+      },
+      {
+        q: "Kabel UTP Cat 6 memiliki bandwidth standar sebesar...",
+        opts: ["100 MHz", "250 MHz", "500 MHz", "1000 MHz"],
+        ans: 1,
+        exp: "Cat 6 beroperasi pada bandwidth 250 MHz (1 Gbps hingga 100 m, atau 10 Gbps hingga ~55 m)."
+      },
+      {
+        q: "Kategori Twisted Pair yang dirancang khusus untuk data center jarak pendek (maks. 30 m) dengan kecepatan 25–40 Gbps adalah...",
+        opts: ["Cat 5e", "Cat 6", "Cat 6A", "Cat 8"],
+        ans: 3,
+        exp: "Cat 8 mendukung kecepatan hingga 25–40 Gbps pada jarak maksimal 30 m untuk data center."
+      },
+      {
+        q: "Lingkungan mana yang paling membutuhkan kabel STP dibanding UTP?",
+        opts: ["Kamar tidur rumah biasa", "Area industri/panel listrik dengan EMI tinggi", "Taman terbuka tanpa perangkat listrik", "Jalur penghubung dua gedung sejauh 10 km"],
+        ans: 1,
+        exp: "STP cocok untuk ruang server, panel listrik, dan area industri ber-noise elektromagnetik tinggi."
+      },
+      {
+        q: "Apa kepanjangan dari EMI dalam konteks gangguan jaringan kabel?",
+        opts: ["Ethernet Media Interface", "Electromagnetic Interference", "External Modulation Index", "Electronic Multiplexing Input"],
+        ans: 1,
+        exp: "EMI adalah Electromagnetic Interference atau gangguan gelombang elektromagnetik."
+      },
+      {
+        q: "Kelebihan utama kabel Coaxial dibandingkan UTP pada instalasi tertentu adalah...",
+        opts: ["Lebih lentur di ruang sempit", "Lebih tahan noise dan cocok untuk instalasi bawah tanah", "Memakai konektor RJ-45 standar", "Kecepatan mencapai Tbps"],
+        ans: 1,
+        exp: "Coaxial memiliki anyaman shield dan jangkauan 300–500 m sehingga relatif aman untuk bawah tanah."
+      },
+      {
+        q: "Apa fungsi isolator dielektrik di antara konduktor pusat dan anyaman logam pada kabel Coaxial?",
+        opts: ["Memantulkan cahaya laser", "Memisahkan inti tembaga pusat dari shield agar tidak hubung singkat", "Memperkuat tegangan listrik", "Menghubungkan kabel ke router"],
+        ans: 1,
+        exp: "Isolator dielektrik menjaga jarak tetap antara inti tembaga pusat dan anyaman logam (shield)."
+      },
+      {
+        q: "Saat memasang konektor BNC pada kabel Coaxial, hal kritis yang wajib dicegah adalah...",
+        opts: ["Kabel terkena udara", "Inti tembaga pusat menyentuh anyaman shield", "Jaket luar berwarna hitam", "Penggunaan tang crimp coaxial"],
+        ans: 1,
+        exp: "Jika konduktor pusat menyentuh anyaman shield, akan terjadi hubung singkat (short circuit)."
+      },
+      {
+        q: "Perangkat yang umum menerima sinyal Coaxial dari kamera CCTV analog adalah...",
+        opts: ["OLT", "DVR (Digital Video Recorder)", "Switch Core", "Fusion Splicer"],
+        ans: 1,
+        exp: "Kamera CCTV analog umumnya terhubung via kabel Coaxial ke DVR."
+      },
+      {
+        q: "Perangkat yang menerima sinyal Coaxial (RF) dari ISP lalu mengubahnya menjadi data jaringan LAN adalah...",
+        opts: ["Modem Kabel", "ONT", "LAN Tester", "Cleaver"],
+        ans: 0,
+        exp: "Modem kabel mendemodulasi sinyal RF dari jalur Coaxial ISP menjadi sinyal Ethernet/LAN."
+      },
+      {
+        q: "Sumber cahaya yang umum digunakan pada kabel Singlemode Fiber (SMF) adalah...",
+        opts: ["Lampu pijar", "Laser Diode", "Baterai AA", "Trafo step-down"],
+        ans: 1,
+        exp: "SMF menggunakan Laser Diode untuk mengirim satu berkas cahaya lurus jarak jauh."
+      },
+      {
+        q: "Sumber cahaya yang umum digunakan pada kabel Multimode Fiber (MMF) adalah...",
+        opts: ["LED / VCSEL", "Laser daya tinggi jarak 100 km", "Arus AC 220V", "Gelombang radio AM"],
+        ans: 0,
+        exp: "MMF umumnya memakai LED atau VCSEL dan sesuai untuk jarak pendek (≤ 550 m)."
+      },
+      {
+        q: "Konektor yang BUKAN merupakan konektor Fiber Optik adalah...",
+        opts: ["SC", "LC", "ST", "RJ-45"],
+        ans: 3,
+        exp: "RJ-45 adalah konektor untuk kabel tembaga Twisted Pair (UTP/STP), bukan Fiber Optik."
+      },
+      {
+        q: "Fungsi cairan alkohol isopropil pada prosedur instalasi Fiber Optik adalah...",
+        opts: ["Mendinginkan router", "Membersihkan ujung serat kaca sebelum dipotong/disambung", "Merekatkan jaket PVC", "Menambah kecepatan data"],
+        ans: 1,
+        exp: "Ujung serat optik harus dibersihkan dengan alkohol isopropil agar tidak ada kotoran yang menaikkan redaman."
+      },
+      {
+        q: "Alat khusus untuk memotong ujung serat optik secara presisi dan rata sebelum splicing disebut...",
+        opts: ["Fiber Cleaver", "Tang Crimping RJ-45", "Cable Ties", "BNC Splitter"],
+        ans: 0,
+        exp: "Cleaver digunakan untuk memotong serat optik secara presisi agar sambungan fusion splicer optimal."
+      },
+      {
+        q: "Apa singkatan dari E/O Converter pada sistem transmisi Fiber Optik?",
+        opts: ["Ethernet to Optical", "Electrical to Optical (Listrik ke Cahaya)", "Energy Output", "External Optics"],
+        ans: 1,
+        exp: "Tx (Transmitter) melakukan konversi E/O, yaitu mengubah sinyal listrik menjadi pulsa cahaya."
+      },
+      {
+        q: "Apa fungsi utama Outer Jacket pada kabel Fiber Optik?",
+        opts: ["Memantulkan cahaya di dalam core", "Melindungi bagian dalam kabel dari cuaca dan abrasi fisik", "Mengubah sinyal cahaya ke listrik", "Menurunkan impedansi ke 50 Ohm"],
+        ans: 1,
+        exp: "Outer Jacket adalah lapisan terluar yang melindungi struktur dalam kabel dari kelembapan, cuaca, dan gesekan."
+      },
+      {
+        q: "Pada jaringan FTTH, perangkat di sisi pusat penyedia layanan (ISP) yang terhubung ke banyak ONT disebut...",
+        opts: ["OLT (Optical Line Terminal)", "DVR", "Repeater BNC", "Patch Panel RJ-45"],
+        ans: 0,
+        exp: "OLT adalah perangkat aktif di sisi pusat ISP yang mengirimkan sinyal optik menuju ONT pelanggan."
+      },
+      {
+        q: "Satuan yang tepat untuk menyatakan frekuensi atau lebar pita (bandwidth) sinyal kabel adalah...",
+        opts: ["Ohm (Ω)", "Hertz / MHz / GHz", "Volt (V)", "Meter (m)"],
+        ans: 1,
+        exp: "Bandwidth/frekuensi dinyatakan dalam Hertz (Hz) beserta kelipatannya (MHz, GHz)."
+      },
+      {
+        q: "Satuan yang digunakan untuk menyatakan waktu tunda propagasi (delay/latency) pada jaringan adalah...",
+        opts: ["dBm", "Detik / milidetik (s / ms)", "Ω", "bps"],
+        ans: 1,
+        exp: "Latency dan RTT (Round Trip Time) diukur dalam satuan waktu detik (s) atau milidetik (ms)."
+      },
+      {
+        q: "Jika daya kirim Tx = 0 dBm, panjang serat 10 km, redaman serat 0,4 dB/km, dan rugi konektor 3 dB, berapa P_rx?",
+        opts: ["-7 dBm", "-4 dBm", "7 dBm", "-3,4 dBm"],
+        ans: 0,
+        exp: "<strong>Langkah hitung:</strong><br>1. Diketahui: P_tx = 0 dBm, Panjang = 10 km, Redaman serat = 0,4 dB/km, Rugi konektor = 3 dB.<br>2. Hitung rugi serat: 10 km × 0,4 dB/km = 4 dB.<br>3. Hitung total rugi: 4 dB + 3 dB = 7 dB.<br>4. Rumus daya terima: P_rx = P_tx − Total Rugi = 0 − 7 = <strong>-7 dBm</strong>."
+      },
+      {
+        q: "Alat standar yang dipakai untuk menguji apakah urutan pin 1–8 kabel UTP/STP sudah tersambung benar setelah crimping adalah...",
+        opts: ["OTDR", "LAN Tester", "Fusion Splicer", "Visual Fault Locator"],
+        ans: 1,
+        exp: "LAN Tester digunakan untuk mengecek kontinuitas dan ketepatan urutan pin 1–8 pada kabel RJ-45."
+      }
+    ];
+
+    const QUIZ_SIZE = 8;
+    let currentQuiz = [];
+    let lastQuizIndices = new Set();
+
+    function pickNewQuizSet() {
+      const allIndices = quizBank.map((_, i) => i);
+      let pool = allIndices.filter(i => !lastQuizIndices.has(i));
+      if (pool.length < QUIZ_SIZE) {
+        pool = allIndices.slice();
+      }
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const chosen = pool.slice(0, QUIZ_SIZE);
+      lastQuizIndices = new Set(chosen);
+      currentQuiz = chosen.map(i => quizBank[i]);
+    }
+
+    function renderQuiz() {
+      const box = document.getElementById("quizContainer");
+      if (!box) return;
+      box.innerHTML = currentQuiz.map((item, idx) => `
+        <div class="quiz-q" id="qcard-${idx}">
+          <h4>${idx + 1}. ${item.q}</h4>
+          <div class="quiz-opts">
+            ${item.opts.map((opt, oIdx) => `
+              <label class="quiz-opt" id="opt-${idx}-${oIdx}">
+                <input type="radio" name="q${idx}" value="${oIdx}" onchange="updateQuizProgress()" />
+                <span>${opt}</span>
+              </label>
+            `).join("")}
+          </div>
+          <div class="quiz-fb" id="fb-${idx}"></div>
+        </div>
+      `).join("");
+    }
+
+    function updateQuizProgress() {
+      let answered = 0;
+      currentQuiz.forEach((_, idx) => {
+        if (document.querySelector(`input[name="q${idx}"]:checked`)) answered++;
+      });
+      document.getElementById("quizAnsweredText").textContent = `${answered} / ${currentQuiz.length}`;
+      if (document.getElementById("quizStatusText").textContent === "Siap" && answered > 0) {
+        document.getElementById("quizStatusText").textContent = "Dikerjakan";
+      }
+    }
+
+    function gradeQuiz() {
+      let score = 0;
+      let answered = 0;
+      currentQuiz.forEach((item, idx) => {
+        const chosen = document.querySelector(`input[name="q${idx}"]:checked`);
+        const fb = document.getElementById(`fb-${idx}`);
+        item.opts.forEach((_, oIdx) => {
+          const lbl = document.getElementById(`opt-${idx}-${oIdx}`);
+          lbl.classList.remove("correct", "wrong");
+        });
+        if (chosen) {
+          answered++;
+          const val = Number(chosen.value);
+          if (val === item.ans) {
+            score++;
+            document.getElementById(`opt-${idx}-${val}`).classList.add("correct");
+            fb.innerHTML = `<strong>Benar!</strong> ${item.exp}`;
+          } else {
+            document.getElementById(`opt-${idx}-${val}`).classList.add("wrong");
+            document.getElementById(`opt-${idx}-${item.ans}`).classList.add("correct");
+            fb.innerHTML = `<strong>Kurang tepat.</strong> ${item.exp}`;
+          }
+        } else {
+          document.getElementById(`opt-${idx}-${item.ans}`).classList.add("correct");
+          fb.innerHTML = `<strong>Belum dijawab.</strong> ${item.exp}`;
+        }
+        fb.classList.add("show");
+      });
+
+      const pct = Math.round((score / currentQuiz.length) * 100);
+      document.getElementById("quizScoreText").textContent = `${score} / ${currentQuiz.length}`;
+      document.getElementById("quizAnsweredText").textContent = `${answered} / ${currentQuiz.length}`;
+      document.getElementById("quizStatusText").textContent = pct >= 75 ? "Lulus" : "Latihan Lagi";
+
+      const res = document.getElementById("quizResultBox");
+      res.className = "out-box show";
+      res.innerHTML =
+        `<span class="formula">Nilai Akhir: ${pct}/100 (${score} dari ${currentQuiz.length} benar)</span>` +
+        `<span class="${pct >= 75 ? "badge-ok" : "badge-bad"}">${pct >= 75 ? "Mantap, pemahaman sudah kuat!" : "Coba cek pembahasan di tiap soal lalu klik Ulangi Kuis untuk soal baru."}</span>`;
+    }
+
+    function _clearQuizUI() {
+      document.getElementById("quizScoreText").textContent = `0 / ${currentQuiz.length}`;
+      document.getElementById("quizAnsweredText").textContent = `0 / ${currentQuiz.length}`;
+      document.getElementById("quizStatusText").textContent = "Siap";
+      const res = document.getElementById("quizResultBox");
+      res.className = "out-box";
+      res.innerHTML = "";
+      const kuisSec = document.getElementById("kuis");
+      if (kuisSec && kuisSec.classList.contains("active")) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function retrySameQuiz() {
+      renderQuiz();
+      _clearQuizUI();
+    }
+
+    function newQuizSet() {
+      pickNewQuizSet();
+      renderQuiz();
+      _clearQuizUI();
+    }
+
+    pickNewQuizSet();
+    renderQuiz();
+
+    </script>
 </body>
 </html>
