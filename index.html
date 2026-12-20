@@ -1066,6 +1066,7 @@
         <div id="step-utp" class="panel active">
           <div class="card">
             <h3>Urutan Warna Standar T568B</h3>
+            <p style="font-size:0.86rem;color:var(--muted);margin-bottom:8px;"><strong>Rincian Pasangan Pin T568B:</strong> Pin 1–2 (Putih-Oranye &amp; Oranye), Pin 3 &amp; 6 (Putih-Hijau &amp; Hijau), Pin 4–5 (Biru &amp; Putih-Biru), Pin 7–8 (Putih-Cokelat &amp; Cokelat).</p>
             <div class="wiring-strip">
               <div class="wire"><div class="swatch w-wo"></div>1. P-Oranye</div>
               <div class="wire"><div class="swatch w-o"></div>2. Oranye</div>
@@ -1080,20 +1081,20 @@
           <div class="step"><div class="step-num">1</div><div><h4>Siapkan Alat</h4><p>Tang crimping, cable stripper, konektor RJ-45, dan LAN tester.</p></div></div>
           <div class="step"><div class="step-num">2</div><div><h4>Kupas Jaket Luar</h4><p>Kupas sekitar 2 cm tanpa melukai isolasi tembaga di dalamnya.</p></div></div>
           <div class="step"><div class="step-num">3</div><div><h4>Susun &amp; Ratakan</h4><p>Luruskan 8 kabel sesuai urutan T568A/T568B lalu potong rata.</p></div></div>
-          <div class="step"><div class="step-num">4</div><div><h4>Crimp &amp; Uji</h4><p>Masukkan ke RJ-45 hingga ujung pin terlihat, jepit dengan tang crimping, lalu uji memakai LAN tester.</p></div></div>
+          <div class="step"><div class="step-num">4</div><div><h4>Crimp &amp; Uji</h4><p>Masukkan ke RJ-45 hingga ujung pin terlihat, jepit dengan tang crimping, lalu uji memakai <strong>LAN Tester</strong> untuk mengecek kontinuitas dan ketepatan urutan <strong>pin 1–8</strong>.</p></div></div>
         </div>
 
         <div id="step-coax" class="panel">
           <div class="step"><div class="step-num">1</div><div><h4>Kupas Bertahap</h4><p>Kupas jaket luar, tarik mundur anyaman logam, dan kupas isolator tanpa menggores tembaga tengah.</p></div></div>
           <div class="step"><div class="step-num">2</div><div><h4>Pasang Konektor BNC</h4><p>Masukkan ferrule, dorong pin tengah ke konduktor pusat, lalu pasang bodi BNC.</p></div></div>
-          <div class="step"><div class="step-num">3</div><div><h4>Crimp &amp; Cek Kontinuitas</h4><p>Jepit ferrule dengan tang crimp coaxial dan pastikan inti pusat tidak menyentuh anyaman shield.</p></div></div>
+          <div class="step"><div class="step-num">3</div><div><h4>Crimp &amp; Cek Kontinuitas</h4><p>Jepit ferrule dengan tang crimp coaxial dan pastikan inti tembaga pusat tidak menyentuh anyaman shield agar tidak terjadi <strong>hubung singkat (short circuit)</strong>.</p></div></div>
         </div>
 
         <div id="step-fiber" class="panel">
           <div class="step"><div class="step-num">1</div><div><h4>Jaga Radius Tekuk</h4><p>Hindari tekukan tajam saat penarikan agar serat kaca tidak patah.</p></div></div>
-          <div class="step"><div class="step-num">2</div><div><h4>Kupas, Bersihkan &amp; Cleave</h4><p>Buka jaket/coating, bersihkan dengan alkohol isopropil, lalu potong presisi dengan cleaver.</p></div></div>
-          <div class="step"><div class="step-num">3</div><div><h4>Splicing / Terminasi</h4><p>Sambung menggunakan fusion splicer atau pasang konektor SC/LC/ST dengan sleeve pelindung.</p></div></div>
-          <div class="step"><div class="step-num">4</div><div><h4>Uji Optik</h4><p>Periksa redaman dan titik gangguan memakai OTDR atau Visual Fault Locator.</p></div></div>
+          <div class="step"><div class="step-num">2</div><div><h4>Kupas, Bersihkan &amp; Cleave</h4><p>Buka jaket/coating, bersihkan ujung serat kaca dengan <strong>alkohol isopropil</strong> agar tidak ada kotoran yang menaikkan redaman, lalu potong ujung serat secara presisi dan rata memakai <strong>Fiber Cleaver</strong>.</p></div></div>
+          <div class="step"><div class="step-num">3</div><div><h4>Splicing / Terminasi</h4><p>Sambung dua ujung serat optik secara presisi dengan peleburan menggunakan <strong>Fusion Splicer</strong> atau pasang konektor SC/LC/ST dengan sleeve pelindung.</p></div></div>
+          <div class="step"><div class="step-num">4</div><div><h4>Uji Optik</h4><p>Periksa redaman dan cari titik gangguan/patah di sepanjang jalur memakai <strong>OTDR</strong> atau <strong>Visual Fault Locator (VFL)</strong>.</p></div></div>
         </div>
       </section>
 
@@ -1144,6 +1145,25 @@
               <tr><td><code>°</code></td><td>Derajat</td><td>Sudut pantul / tekukan</td><td>Larangan tekukan tajam Fiber Optik</td></tr>
             </tbody>
           </table>
+        </div>
+
+        <div class="card" style="margin-top:20px;">
+          <h3>Rumus &amp; Contoh Perhitungan</h3>
+          <ul class="clean">
+            <li><strong>Total Redaman Kabel Tembaga:</strong> <code>Total Redaman = (Panjang / 100) × Redaman per 100 m</code><br>
+              <strong>Cara hitung:</strong> (1) Bagi panjang segmen dengan 100, (2) kalikan dengan redaman per 100 m.<br>
+              Contoh: Panjang 80 m dengan redaman 20 dB/100 m → <code>(80 / 100) × 20 = 16 dB</code>.</li>
+            <li><strong>Rentang Layak &amp; Alasan Kabel Tembaga:</strong> UTP/STP sekitar <code>0–100 m</code> per segmen; Coaxial sekitar <code>300–500 m</code> per segmen.<br>
+              <strong>Kenapa layak:</strong> panjang masih di dalam batas segmen sehingga redaman kumulatif belum merusak sinyal.<br>
+              <strong>Kenapa bisa tidak layak:</strong> melewati batas panjang membuat redaman makin besar dan memicu <em>attenuation/crosstalk</em> (<em>link drop</em>), sehingga perlu <em>repeater</em> atau ganti media.</li>
+            <li><strong>Link Budget Serat Optik (Daya Terima):</strong> <code>P_rx = P_tx − Total Rugi</code>, di mana <code>Total Rugi = (Panjang km × Redaman dB/km) + Rugi Konektor/Splice</code>.<br>
+              <strong>Cara hitung:</strong> (1) Hitung rugi serat (<code>km × dB/km</code>), (2) jumlahkan rugi konektor/splice, (3) kurangkan dari <code>P_tx</code>.<br>
+              <strong>Rentang layak:</strong> <code>P_rx ≥ -28 dBm</code>.<br>
+              <strong>Kenapa layak:</strong> daya cahaya yang sampai di penerima masih di atas ambang sensitivitas (ada margin dB).<br>
+              <strong>Kenapa bisa tidak layak:</strong> total rugi lintasan terlalu besar dibanding <code>P_tx</code> (atau jarak terlalu jauh / banyak <em>splice</em>), sehingga <code>P_rx &lt; -28 dBm</code> dan penerima gagal mendeteksi pulsa cahaya.<br>
+              Contoh 1: <code>P_tx = 2 dBm</code>, total rugi <code>14 dB</code> → <code>P_rx = 2 − 14 = -12 dBm</code> (layak karena ≥ -28 dBm).<br>
+              Contoh 2: <code>P_tx = 0 dBm</code>, panjang <code>10 km</code>, redaman serat <code>0,4 dB/km</code>, rugi konektor <code>3 dB</code> → rugi serat <code>4 dB</code> + konektor <code>3 dB</code> = <code>7 dB</code> → <code>P_rx = 0 − 7 = -7 dBm</code>.</li>
+          </ul>
         </div>
       </section>
 
@@ -1276,12 +1296,18 @@
       const loss = Number(document.getElementById("pLoss").value || 0);
       const total = (len / 100) * loss;
       const ok = len <= batas;
+      const rentangLabel = batas === 100 ? "0 – 100 m (UTP/STP)" : "0 – 500 m (acuan Coaxial 300–500 m)";
+      const selisih = (len - batas).toFixed(1);
+      const alasan = ok
+        ? `Panjang ${len} m masih berada di dalam rentang layak (${rentangLabel}), sehingga sinyal masih dapat diterima tanpa repeater tambahan.`
+        : `Tidak layak karena panjang ${len} m melebihi batas acuan ${batas} m (selisih +${selisih} m). Di luar rentang layak (${rentangLabel}), redaman kumulatif (${total.toFixed(2)} dB) berisiko menurunkan kualitas/integritas sinyal sehingga perlu repeater atau pergantian media.`;
       const el = document.getElementById("lossOut");
       el.className = "out-box show";
       el.innerHTML =
         `<span class="formula">Total Redaman = (${len} / 100) × ${loss} dB = ${total.toFixed(2)} dB</span>` +
-        `Batas acuan segmen: ${batas} m.<br>` +
-        `<span class="${ok ? "badge-ok" : "badge-bad"}">${ok ? "Layak (masuk batas segmen)" : "Melebihi batas — perlu repeater"}</span>`;
+        `<strong>Rentang layak:</strong> ${rentangLabel}.<br>` +
+        `<strong>Alasan:</strong> ${alasan}<br>` +
+        `<span class="${ok ? "badge-ok" : "badge-bad"}">${ok ? "Layak (dalam rentang acuan)" : "Tidak layak — melebihi batas segmen"}</span>`;
     }
 
     function calcFiber() {
@@ -1291,13 +1317,20 @@
       const misc = Number(document.getElementById("miscLoss").value || 0);
       const totalLoss = km * att + misc;
       const rx = tx - totalLoss;
-      const ok = rx >= -28;
+      const batasSens = -28;
+      const ok = rx >= batasSens;
+      const defisit = (batasSens - rx).toFixed(2);
+      const margin = (rx - batasSens).toFixed(2);
+      const alasan = ok
+        ? `Daya terima ${rx.toFixed(2)} dBm berada di rentang layak (≥ ${batasSens} dBm) dengan margin +${margin} dB di atas ambang sensitivitas penerima.`
+        : `Tidak layak karena daya terima ${rx.toFixed(2)} dBm berada di bawah rentang layak (≥ ${batasSens} dBm), kurang ${defisit} dB dari ambang sensitivitas. Penyebabnya total rugi lintasan (${totalLoss.toFixed(2)} dB) terlalu besar dibanding daya kirim Tx (${tx} dBm), sehingga penerima berisiko gagal mendeteksi pulsa cahaya (bit error/link down).`;
       const el = document.getElementById("fiberOut");
       el.className = "out-box show";
       el.innerHTML =
         `<span class="formula">P_rx = ${tx} dBm − ((${km} × ${att}) + ${misc}) = ${rx.toFixed(2)} dBm</span>` +
-        `Total rugi lintasan: ${totalLoss.toFixed(2)} dB (acuan sensitivitas ≥ -28 dBm).<br>` +
-        `<span class="${ok ? "badge-ok" : "badge-bad"}">${ok ? "Layak (daya terima mencukupi)" : "Margin kurang — evaluasi daya/redaman"}</span>`;
+        `<strong>Rentang layak:</strong> P_rx ≥ ${batasSens} dBm (total rugi lintasan: ${totalLoss.toFixed(2)} dB).<br>` +
+        `<strong>Alasan:</strong> ${alasan}<br>` +
+        `<span class="${ok ? "badge-ok" : "badge-bad"}">${ok ? "Layak (daya terima mencukupi)" : "Tidak layak — margin daya kurang"}</span>`;
     }
 
     const quizBank = [
