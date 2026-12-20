@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Media Kabel</title>
+  <style>
+    :root {
+      --bg: #fff5f7;
+      --bg-grad:
+        radial-gradient(circle at 0% 0%, rgba(236, 72, 153, 0.10), transparent 45%),
+        radial-gradient(circle at 100% 100%, rgba(244, 114, 182, 0.10), transparent 45%),
+        linear-gradient(180deg, #ffffff 0%, #ffe4ec 100%);
+      --grid-line: transparent;
+      --sidebar: rgba(255, 255, 255, 0.88);
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-2: rgba(255, 241, 245, 0.95);
+      --text: #3b0722;
+      --muted: #834460;
+      --line: rgba(236, 72, 153, 0.22);
+      --primary: #db2777;
+      --primary-hover: #be185d;
+      --primary-soft: rgba(219, 39, 119, 0.12);
+      --accent: #ec4899;
+      --accent-soft: rgba(236, 72, 153, 0.12);
+      --shadow: 0 10px 30px rgba(219, 39, 119, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+    html[data-theme="dark"] {
+      --bg: #0a0a0a;
+      --bg-grad:
+        radial-gradient(circle at 0% 0%, rgba(220, 38, 38, 0.16), transparent 45%),
+        radial-gradient(circle at 100% 100%, rgba(185, 28, 28, 0.14), transparent 45%),
+        linear-gradient(180deg, #0a0a0a 0%, #140808 100%);
+      --grid-line: transparent;
+      --sidebar: rgba(15, 10, 10, 0.90);
+      --surface: rgba(24, 16, 16, 0.88);
+      --surface-2: rgba(36, 22, 22, 0.92);
+      --text: #fef2f2;
+      --muted: #fca5a5;
+      --line: rgba(239, 68, 68, 0.25);
+      --primary: #ef4444;
+      --primary-hover: #f87171;
+      --primary-soft: rgba(239, 68, 68, 0.18);
+      --accent: #dc2626;
+      --accent-soft: rgba(220, 38, 38, 0.18);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+        var(--bg-grad);
+      background-size: 32px 32px, 32px 32px, 100% 100%;
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      font-size: 15px;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+
+    /* ===== KEYFRAMES ===== */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.25; }
+      50% { transform: scale(1.12); opacity: 0.55; }
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 36; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes lightPulse {
+      from { stroke-dashoffset: 480; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .anim-dash { stroke-dasharray: 8 6; animation: dashFlow 1.2s linear infinite; }
+    .anim-dash-fast { stroke-dasharray: 10 8; animation: dashFlow 0.7s linear infinite; }
+    .anim-light { stroke-dasharray: 60 420; animation: lightPulse 2s linear infinite; }
+    .anim-pulse { transform-origin: center; transform-box: fill-box; animation: pulseRing 2.6s ease-in-out infinite; }
+    .anim-float { animation: floatY 3.8s ease-in-out infinite; }
+    .anim-spin { transform-origin: center; transform-box: fill-box; animation: spinSlow 18s linear infinite; }
+
+    /* ===== APP SHELL (SIDEBAR + CONTENT) ===== */
+    .layout { display: flex; min-height: 100vh; }
+    aside.sidebar {
+      width: 250px; flex-shrink: 0;
+      background: var(--sidebar);
+      backdrop-filter: blur(16px);
+      border-right: 1px solid var(--line);
+      padding: 24px 16px;
+      display: flex; flex-direction: column;
+      position: sticky; top: 0; height: 100vh;
+    }
+    .brand { padding: 4px 10px 20px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+    .brand h1 { margin: 0; font-size: 1.35rem; font-weight: 850; letter-spacing: -0.025em; }
+    .brand p { margin: 4px 0 0; font-size: 0.78rem; color: var(--muted); }
+
+    .nav-list { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-list button {
+      width: 100%; text-align: left; border: none; background: transparent;
+      color: var(--muted); font: inherit; font-size: 0.9rem; font-weight: 600;
+      padding: 10px 12px; border-radius: var(--radius-sm); cursor: pointer;
+      display: flex; align-items: center; gap: 10px;
+      border-left: 3px solid transparent;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-list button:hover {
+      background: var(--surface-2); color: var(--text);
+      transform: translateX(4px);
+    }
+    .nav-list button.active {
+      background: var(--primary-soft); color: var(--primary);
+      border-left-color: var(--primary); font-weight: 700;
+    }
+    html[data-theme="dark"] .nav-list button.active { color: var(--primary-hover); }
+
+    .sidebar-foot { padding-top: 14px; border-top: 1px solid var(--line); }
+    .theme-toggle {
+      width: 100%; border: 1px solid var(--line); background: var(--surface-2);
+      color: var(--text); font: inherit; font-size: 0.84rem; font-weight: 600;
+      padding: 9px 12px; border-radius: var(--radius-sm); cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .theme-toggle:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-1px); }
+
+    main.content { flex: 1; padding: 32px 40px 64px; max-width: 1060px; }
+    section.page { display: none; }
+    section.page.active { display: block; animation: fadeSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* ===== HEADINGS & HERO ===== */
+    .hero-split {
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: center;
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 32px; box-shadow: var(--shadow);
+      margin-bottom: 24px; position: relative; overflow: hidden;
+    }
+    .hero-split::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--accent), var(--primary));
+      background-size: 200% 100%;
+      animation: shimmer 4s linear infinite;
+    }
+    .hero-split h2 { margin: 0 0 12px; font-size: 2.05rem; line-height: 1.18; letter-spacing: -0.03em; }
+    .hero-split p { margin: 0 0 20px; color: var(--muted); }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-primary {
+      border: none; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff;
+      font: inherit; font-size: 0.88rem; font-weight: 700;
+      padding: 10px 18px; border-radius: var(--radius-sm); cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 118, 110, 0.28); }
+    .btn-primary:active { transform: translateY(0) scale(0.98); }
+    .btn-outline {
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+      font: inherit; font-size: 0.88rem; font-weight: 600;
+      padding: 10px 18px; border-radius: var(--radius-sm); cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-2px); }
+
+    .sec-title { margin: 0 0 6px; font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; }
+    .sec-sub { margin: 0 0 22px; color: var(--muted); }
+
+    /* ===== HERO CABLE RACK CARD ===== */
+    .hero-visual {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .hero-visual-title {
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--muted); margin: 0 0 6px;
+      display: flex; justify-content: space-between;
+    }
+
+    /* ===== GRIDS & CARDS ===== */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface); backdrop-filter: blur(12px);
+      border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--primary) 45%, var(--line)); }
+    .card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .card p { margin: 0 0 8px; color: var(--muted); }
+    .card p:last-child { margin-bottom: 0; }
+    .stat-card {
+      background: var(--surface); backdrop-filter: blur(12px);
+      border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 16px 18px; box-shadow: var(--shadow);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+    }
+    .stat-card:hover { transform: translateY(-4px) scale(1.02); border-color: var(--primary); }
+    .stat-card .lbl { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; }
+    .stat-card .val { font-size: 1.35rem; font-weight: 800; margin-top: 4px; color: var(--primary); }
+
+    /* ===== UNDERLINE TABS ===== */
+    .tabs {
+      display: flex; gap: 6px; border-bottom: 2px solid var(--line);
+      margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .tabs button {
+      border: none; background: transparent; color: var(--muted);
+      font: inherit; font-size: 0.9rem; font-weight: 600;
+      padding: 10px 16px; cursor: pointer; margin-bottom: -2px;
+      border-bottom: 2px solid transparent; transition: all 0.2s ease;
+    }
+    .tabs button:hover { color: var(--text); }
+    .tabs button.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
+
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .diagram-box {
+      background: var(--surface); backdrop-filter: blur(12px);
+      border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 16px; box-shadow: var(--shadow);
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+    .diagram-box:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .diagram-box h4 { margin: 0 0 10px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--accent); letter-spacing: 0.06em; }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+
+    .spec-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+    .spec-item {
+      background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: var(--radius-sm); padding: 11px 13px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .spec-item:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .spec-item .k { font-size: 0.68rem; text-transform: uppercase; font-weight: 700; color: var(--muted); display: block; }
+    .spec-item .v { font-size: 0.9rem; font-weight: 700; }
+
+    ul.clean { margin: 8px 0 0; padding-left: 18px; color: var(--muted); }
+    ul.clean li { margin-bottom: 6px; }
+
+    /* ===== WIRING & STEPS ===== */
+    .wiring-strip { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .wire {
+      width: 66px; text-align: center; font-size: 0.68rem; font-weight: 700; color: var(--muted);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); cursor: default;
+    }
+    .wire:hover { transform: translateY(-5px) scale(1.06); color: var(--text); }
+    .wire .swatch { height: 22px; border-radius: 5px; border: 1px solid rgba(0,0,0,0.18); margin-bottom: 4px; }
+    .w-wo { background: linear-gradient(90deg, #fff 0 50%, #f97316 50% 100%); }
+    .w-o { background: #f97316; }
+    .w-wg { background: linear-gradient(90deg, #fff 0 50%, #16a34a 50% 100%); }
+    .w-g { background: #16a34a; }
+    .w-wb { background: linear-gradient(90deg, #fff 0 50%, #2563eb 50% 100%); }
+    .w-b { background: #2563eb; }
+    .w-wbr { background: linear-gradient(90deg, #fff 0 50%, #92400e 50% 100%); }
+    .w-br { background: #92400e; }
+
+    .step {
+      display: flex; gap: 14px; align-items: flex-start;
+      background: var(--surface); backdrop-filter: blur(12px);
+      border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 16px 18px; margin-bottom: 12px; box-shadow: var(--shadow);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .step:hover { transform: translateX(5px); border-color: var(--primary); }
+    .step-num {
+      width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px;
+      background: var(--primary); color: #fff; font-weight: 800; font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .step h4 { margin: 0 0 4px; font-size: 0.96rem; }
+    .step p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+    /* ===== FORM / CALCULATOR ===== */
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 9px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+      font: inherit; font-size: 0.9rem; transition: border-color 0.2s ease;
+    }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--primary); }
+    .out-box {
+      margin-top: 14px; padding: 14px; border-radius: var(--radius-sm);
+      background: var(--surface-2); border-left: 4px solid var(--primary);
+      font-size: 0.88rem; display: none;
+    }
+    .out-box.show { display: block; animation: fadeSlideUp 0.28s ease; }
+    .formula {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem; display: block; margin-bottom: 6px; color: var(--accent);
+    }
+    .badge-ok, .badge-bad {
+      display: inline-block; margin-top: 6px; padding: 3px 9px;
+      border-radius: 6px; font-size: 0.78rem; font-weight: 700;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-bad { background: #fee2e2; color: #991b1b; }
+    html[data-theme="dark"] .badge-ok { background: #064e3b; color: #6ee7b7; }
+    html[data-theme="dark"] .badge-bad { background: #7f1d1d; color: #fca5a5; }
+
+    /* ===== TABLE ===== */
+    .table-wrap { overflow-x: auto; background: var(--surface); backdrop-filter: blur(12px); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: var(--surface-2); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    tbody tr { transition: background 0.15s ease; }
+    tbody tr:hover { background: var(--surface-2); }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem; background: var(--surface-2); color: var(--primary);
+      padding: 2px 6px; border-radius: 4px;
+    }
+
+    .mini-glossary {
+      margin-top: 10px; padding: 10px 14px; border-radius: var(--radius-sm);
+      background: var(--surface-2); border-left: 3px solid var(--accent);
+      font-size: 0.84rem; color: var(--muted);
+    }
+    .mini-glossary strong { color: var(--text); }
+
+    /* ===== REF LIST ===== */
+    .ref-item {
+      background: var(--surface); backdrop-filter: blur(12px);
+      border: 1px solid var(--line); border-left: 4px solid var(--accent);
+      border-radius: var(--radius); padding: 18px 20px; margin-bottom: 12px;
+      box-shadow: var(--shadow); transition: transform 0.2s ease, border-left-color 0.2s ease;
+    }
+    .ref-item:hover { transform: translateX(5px); border-left-color: var(--primary); }
+    .ref-item h4 { margin: 0 0 6px; font-size: 0.98rem; }
+    .ref-item .meta { font-size: 0.84rem; color: var(--muted); margin: 0 0 6px; }
+
+    @media (max-width: 860px) {
+      .layout { flex-direction: column; }
+      aside.sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--line); }
+      .nav-list { flex-direction: row; flex-wrap: wrap; }
+      .nav-list button { width: auto; border-left: none; border-bottom: 2px solid transparent; }
+      .nav-list button.active { border-bottom-color: var(--primary); }
+      main.content { padding: 20px 16px 48px; }
+      .hero-split { grid-template-columns: 1fr; }
+    }
+  
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>Media Kabel</h1>
+        <p>Politeknik Siber dan Sandi Negara</p>
+      </div>
+      <nav class="nav-list" id="sideNav">
+        <button class="active" data-page="home">Beranda</button>
+        <button data-page="anatomi">Jenis &amp; Anatomi</button>
+        <button data-page="instalasi">Cara Instalasi</button>
+        <button data-page="simulasi">Simulasi &amp; Satuan</button>
+        <button data-page="pustaka">Pustaka &amp; Jurnal</button>
+      </nav>
+      <div class="sidebar-foot">
+        <button class="theme-toggle" id="themeBtn" type="button">Ganti Mode Gelap</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- ===== BERANDA ===== -->
+      <section id="home" class="page active">
+        <div class="hero-split">
+          <div>
+            <h2>Aneka Media Kabel untuk Infrastruktur Siber</h2>
+            <p>Dari Tembaga ke Fotona: Bedah Fisik, Standar, dan Ketahanan Media Kabel untuk Infrastruktur Siber.</p>
+            <div class="btn-row">
+              <button class="btn-primary" type="button" onclick="goPage('anatomi')">Mulai Belajar</button>
+              <button class="btn-outline" type="button" onclick="goPage('instalasi')">Panduan Instalasi</button>
+            </div>
+          </div>
+          <div class="hero-visual anim-float">
+            <div class="hero-visual-title">
+              <span>4 Jenis Media Transmisi</span>
+              <span style="color:var(--primary);">Live Signal</span>
+            </div>
+            <svg viewBox="0 0 320 205" xmlns="http://www.w3.org/2000/svg" aria-label="Perbandingan 4 Kabel Berjejer">
+              <!-- UTP -->
+              <g transform="translate(0, 8)">
+                <text x="8" y="21" fill="currentColor" font-size="11" font-weight="800" opacity="0.85">UTP</text>
+                <rect x="64" y="10" width="166" height="16" rx="8" fill="#475569"/>
+                <line x1="72" y1="18" x2="222" y2="18" stroke="#5eead4" stroke-width="2" class="anim-dash-fast" opacity="0.8"/>
+                <line x1="230" y1="14" x2="250" y2="12" stroke="#f97316" stroke-width="2.5"/>
+                <line x1="230" y1="18" x2="250" y2="18" stroke="#16a34a" stroke-width="2.5"/>
+                <line x1="230" y1="22" x2="250" y2="24" stroke="#2563eb" stroke-width="2.5"/>
+                <rect x="250" y="7" width="46" height="22" rx="4" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+                <rect x="288" y="10" width="6" height="16" fill="#eab308"/>
+                <text x="64" y="39" fill="#64748b" font-size="9.5" font-weight="600">RJ-45 • ~100 m • Tanpa foil</text>
+              </g>
+              <!-- STP -->
+              <g transform="translate(0, 56)">
+                <text x="8" y="21" fill="currentColor" font-size="11" font-weight="800" opacity="0.85">STP</text>
+                <rect x="64" y="10" width="142" height="16" rx="8" fill="#0f172a"/>
+                <line x1="72" y1="18" x2="200" y2="18" stroke="#38bdf8" stroke-width="2" class="anim-dash-fast" opacity="0.8"/>
+                <rect x="206" y="12" width="44" height="12" fill="#94a3b8"/>
+                <rect x="250" y="7" width="46" height="22" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+                <rect x="288" y="10" width="6" height="16" fill="#eab308"/>
+                <text x="64" y="39" fill="#64748b" font-size="9.5" font-weight="600">RJ-45 Shielded • Foil pelindung EMI</text>
+              </g>
+              <!-- Coaxial -->
+              <g transform="translate(0, 104)">
+                <text x="8" y="21" fill="currentColor" font-size="11" font-weight="800" opacity="0.85">Coax</text>
+                <rect x="64" y="9" width="138" height="18" rx="4" fill="#1e293b"/>
+                <line x1="72" y1="18" x2="196" y2="18" stroke="#fbbf24" stroke-width="2.2" class="anim-dash-fast" opacity="0.9"/>
+                <rect x="202" y="12" width="26" height="12" fill="#94a3b8"/>
+                <rect x="228" y="14" width="22" height="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+                <rect x="250" y="8" width="44" height="20" rx="3" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+                <line x1="294" y1="18" x2="306" y2="18" stroke="#d97706" stroke-width="3.5"/>
+                <text x="64" y="39" fill="#64748b" font-size="9.5" font-weight="600">BNC • 300–500 m • Inti tembaga</text>
+              </g>
+              <!-- Fiber -->
+              <g transform="translate(0, 152)">
+                <text x="8" y="21" fill="currentColor" font-size="11" font-weight="800" opacity="0.85">Fiber</text>
+                <rect x="64" y="11" width="166" height="14" rx="7" fill="#eab308"/>
+                <line x1="70" y1="18" x2="224" y2="18" stroke="#ffffff" stroke-width="2.2" class="anim-dash-fast" opacity="0.95"/>
+                <rect x="230" y="14" width="20" height="8" fill="#e2e8f0"/>
+                <rect x="250" y="9" width="42" height="18" rx="3" fill="#0284c7"/>
+                <rect x="292" y="14" width="12" height="8" rx="1.5" fill="#f8fafc" stroke="#94a3b8"/>
+                <text x="64" y="39" fill="#64748b" font-size="9.5" font-weight="600">SC/LC/ST • Puluhan km • Pulsa cahaya</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="stat-card"><div class="lbl">Media Utama</div><div class="val">4 Jenis</div></div>
+          <div class="stat-card"><div class="lbl">Jarak UTP</div><div class="val">~100 m</div></div>
+          <div class="stat-card"><div class="lbl">Jarak Coaxial</div><div class="val">300–500 m</div></div>
+          <div class="stat-card"><div class="lbl">Fiber Optik</div><div class="val">Gbps–Tbps</div></div>
+        </div>
+
+        <div class="card" style="margin-top:20px;">
+          <h3>Tentang Media Transmisi Kabel</h3>
+          <p>Media transmisi kabel (<em>guided transmission media</em>) merupakan jalur fisik yang menghantarkan sinyal data antarperangkat jaringan—baik melalui pulsa listrik pada penghantar tembaga maupun pulsa cahaya pada serat kaca. Pemilihan jenis kabel menentukan jangkauan segmen, laju transfer data, ketahanan terhadap interferensi elektromagnetik (EMI), serta kebutuhan pengamanan fisik infrastruktur jaringan.</p>
+          <p style="margin-top:10px; font-weight:700; color:var(--text);">Cakupan Pembelajaran Modul:</p>
+          <ul class="clean">
+            <li><strong>Jenis &amp; Anatomi Kabel:</strong> Struktur fisik, fungsi lapisan pelindung, konektor, serta kelebihan dan keterbatasan UTP, STP, Coaxial, dan Fiber Optik.</li>
+            <li><strong>Prosedur Instalasi:</strong> Standar pengkabelan T568B untuk RJ-45, terminasi konektor BNC pada kabel Coaxial, hingga penyambungan (<em>splicing</em>) dan pengujian serat optik.</li>
+            <li><strong>Simulasi &amp; Parameter Teknis:</strong> Perhitungan redaman sinyal kabel tembaga, analisis <em>link budget</em> serat optik, serta pemahaman satuan pengukuran jaringan.</li>
+            <li><strong>Pustaka &amp; Jurnal Ilmiah:</strong> Rujukan buku ajar jaringan komputer dan studi empiris perbandingan performa media kabel.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===== ANATOMI ===== -->
+      <section id="anatomi" class="page">
+        <h2 class="sec-title">Jenis &amp; Anatomi Kabel</h2>
+        <p class="sec-sub">Pilih tab di bawah untuk membandingkan tampak luar, penampang dalam (cutaway), serta animasi perambatan sinyal tiap kabel.</p>
+
+        <div class="tabs" id="cableTabs">
+          <button class="active" data-cable="utp">Twisted Pair (UTP)</button>
+          <button data-cable="stp">Twisted Pair (STP)</button>
+          <button data-cable="coax">Coaxial</button>
+          <button data-cable="fiber">Fiber Optik</button>
+        </div>
+
+        <div id="cable-utp" class="panel active">
+          <div class="grid-2" style="margin-bottom:16px;">
+            <div class="diagram-box">
+              <h4>Tampak Luar (UTP + RJ-45)</h4>
+              <svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="56" width="230" height="38" rx="19" fill="#475569"/>
+                <line x1="30" y1="75" x2="240" y2="75" stroke="#5eead4" stroke-width="2" class="anim-dash-fast" opacity="0.7"/>
+                <text x="135" y="79" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Jaket Luar PVC</text>
+                <line x1="250" y1="64" x2="292" y2="52" stroke="#f97316" stroke-width="4"/>
+                <line x1="250" y1="71" x2="292" y2="68" stroke="#16a34a" stroke-width="4"/>
+                <line x1="250" y1="79" x2="292" y2="83" stroke="#2563eb" stroke-width="4"/>
+                <line x1="250" y1="86" x2="292" y2="98" stroke="#92400e" stroke-width="4"/>
+                <rect x="292" y="42" width="96" height="66" rx="8" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+                <rect x="372" y="50" width="12" height="50" fill="#eab308"/>
+                <text x="340" y="130" text-anchor="middle" fill="#64748b" font-size="14" font-weight="700">Konektor RJ-45</text>
+              </svg>
+            </div>
+            <div class="diagram-box">
+              <h4>Penampang Dalam (Cutaway UTP)</h4>
+              <svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="120" cy="75" r="52" fill="#cbd5e1" stroke="#334155" stroke-width="4"/>
+                <circle cx="120" cy="75" r="44" fill="#f8fafc"/>
+                <circle cx="102" cy="58" r="10" fill="#f97316"/><circle cx="115" cy="52" r="7" fill="#fff" stroke="#f97316" stroke-width="3"/>
+                <circle cx="138" cy="58" r="10" fill="#16a34a"/><circle cx="125" cy="52" r="7" fill="#fff" stroke="#16a34a" stroke-width="3"/>
+                <circle cx="102" cy="92" r="10" fill="#2563eb"/><circle cx="115" cy="98" r="7" fill="#fff" stroke="#2563eb" stroke-width="3"/>
+                <circle cx="138" cy="92" r="10" fill="#92400e"/><circle cx="125" cy="98" r="7" fill="#fff" stroke="#92400e" stroke-width="3"/>
+                <line x1="172" y1="50" x2="225" y2="42" stroke="#0f766e" stroke-width="2" class="anim-dash"/>
+                <text x="232" y="46" fill="#0f172a" font-size="14" font-weight="700">Jaket Luar PVC</text>
+                <line x1="150" y1="75" x2="225" y2="75" stroke="#0f766e" stroke-width="2" class="anim-dash"/>
+                <text x="232" y="79" fill="#0f172a" font-size="14" font-weight="700">4 Pasang Kabel Terpilin</text>
+                <line x1="140" y1="106" x2="225" y2="108" stroke="#0f766e" stroke-width="2" class="anim-dash"/>
+                <text x="232" y="112" fill="#475569" font-size="14">Tanpa Pelindung Foil</text>
+              </svg>
+            </div>
+          </div>
+          <div class="card">
+            <h3>UTP (Unshielded Twisted Pair)</h3>
+            <p>Pasangan tembaga terpilin tanpa pelindung tambahan di luar tiap pasangan. Pilinan membantu mengurangi interferensi antar pasangan kabel.</p>
+            <div class="spec-row">
+              <div class="spec-item"><span class="k">Jarak Efektif</span><span class="v">~100 m / segmen</span></div>
+              <div class="spec-item"><span class="k">Konektor</span><span class="v">RJ-45</span></div>
+              <div class="spec-item"><span class="k">Ketahanan EMI</span><span class="v">Rendah (rentan EMI)</span></div>
+              <div class="spec-item"><span class="k">Biaya</span><span class="v">Paling terjangkau</span></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><h3>Kelebihan</h3><ul class="clean"><li>Harga terjangkau dibanding media kabel lainnya.</li><li>Instalasi mudah dan crimping RJ-45 sederhana.</li><li>Perawatan jaringan relatif murah.</li></ul></div>
+            <div class="card"><h3>Kekurangan</h3><ul class="clean"><li>Jangkauan efektif rata-rata hanya 100 m tanpa repeater.</li><li>Rentan interferensi elektromagnetik (EMI).</li><li>Kecepatan lebih rendah dibanding serat optik.</li></ul></div>
+          </div>
+
+          <div class="card" style="margin-top:16px;">
+          <h3>Detail Koneksi &amp; Diagram UTP</h3>
+          <p><strong>Sinyal:</strong> Pulsa listrik diferensial (tanpa konversi cahaya). <strong>Dipakai ke mana?</strong> Paling umum untuk <strong>Router ↔ Switch</strong>, <strong>Switch ↔ Komputer/PC/Laptop</strong>, <strong>Router ↔ Komputer</strong> (jarak dekat/LAN), <strong>Access Point</strong>, dan <strong>IP Camera</strong>.</p>
+          <div class="diagram-box" style="margin-top:14px;">
+            <h4>Diagram Koneksi UTP: Router ↔ Switch ↔ Komputer / PC</h4>
+            <svg viewBox="12 0 715 162" xmlns="http://www.w3.org/2000/svg">
+              <g transform="translate(18,42)">
+      <rect x="4" y="22" width="76" height="32" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+      <circle cx="18" cy="38" r="3" fill="#22c55e"/><circle cx="28" cy="38" r="3" fill="#38bdf8"/>
+      <rect x="42" y="34" width="30" height="8" rx="2" fill="#1e293b"/>
+      <line x1="20" y1="22" x2="12" y2="2" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="12" cy="2" r="2.5" fill="#38bdf8"/>
+      <line x1="64" y1="22" x2="72" y2="2" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="72" cy="2" r="2.5" fill="#38bdf8"/>
+    </g>
+              <text x="60" y="118" text-anchor="middle" fill="currentColor" font-size="14" font-weight="800">Router</text>
+              <text x="60" y="134" text-anchor="middle" fill="#64748b" font-size="12.5">Port LAN RJ-45</text>
+
+              <line x1="106" y1="74" x2="292" y2="74" stroke="#f97316" stroke-width="4.5" class="anim-dash-fast"/>
+              <text x="199" y="61" text-anchor="middle" fill="#f97316" font-size="11" font-weight="800">UTP Cat 5e/6 (Listrik)</text>
+
+              <g transform="translate(292,42)">
+      <rect x="0" y="18" width="108" height="38" rx="6" fill="#0f172a" stroke="#0f766e" stroke-width="2"/>
+      <rect x="8" y="25" width="92" height="10" rx="2" fill="#1e293b"/>
+      <circle cx="15" cy="30" r="2.2" fill="#22c55e"/><circle cx="24" cy="30" r="2.2" fill="#22c55e"/>
+      <circle cx="33" cy="30" r="2.2" fill="#38bdf8"/><circle cx="42" cy="30" r="2.2" fill="#22c55e"/>
+      <circle cx="51" cy="30" r="2.2" fill="#eab308"/><circle cx="60" cy="30" r="2.2" fill="#22c55e"/>
+      <circle cx="69" cy="30" r="2.2" fill="#22c55e"/><circle cx="78" cy="30" r="2.2" fill="#38bdf8"/>
+      <rect x="10" y="42" width="10" height="7" rx="1" fill="#334155"/><rect x="24" y="42" width="10" height="7" rx="1" fill="#334155"/>
+      <rect x="38" y="42" width="10" height="7" rx="1" fill="#334155"/><rect x="52" y="42" width="10" height="7" rx="1" fill="#334155"/>
+      <rect x="66" y="42" width="10" height="7" rx="1" fill="#334155"/><rect x="80" y="42" width="10" height="7" rx="1" fill="#334155"/>
+    </g>
+              <text x="346" y="118" text-anchor="middle" fill="currentColor" font-size="14" font-weight="800">Switch</text>
+              <text x="346" y="134" text-anchor="middle" fill="#64748b" font-size="12.5">Distribusi Port LAN</text>
+
+              <path d="M400 62 L580 36" stroke="#16a34a" stroke-width="4" fill="none" class="anim-dash-fast"/>
+              <path d="M400 86 L580 118" stroke="#2563eb" stroke-width="4" fill="none" class="anim-dash-fast"/>
+
+              <g transform="translate(580,4)">
+      <rect x="6" y="2" width="66" height="44" rx="5" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+      <rect x="11" y="7" width="56" height="32" rx="2" fill="#0ea5e9" opacity="0.35"/>
+      <line x1="16" y1="16" x2="54" y2="16" stroke="#e0f2fe" stroke-width="2" opacity="0.8"/>
+      <line x1="16" y1="23" x2="44" y2="23" stroke="#bae6fd" stroke-width="2" opacity="0.7"/>
+      <rect x="32" y="46" width="14" height="6" fill="#64748b"/>
+      <rect x="22" y="52" width="34" height="4" rx="2" fill="#94a3b8"/>
+      <rect x="82" y="6" width="22" height="48" rx="4" fill="#0f172a" stroke="#64748b" stroke-width="1.8"/>
+      <circle cx="93" cy="14" r="2.2" fill="#22c55e"/>
+      <line x1="87" y1="24" x2="99" y2="24" stroke="#475569" stroke-width="2"/>
+      <line x1="87" y1="30" x2="99" y2="30" stroke="#475569" stroke-width="2"/>
+    </g>
+              <text x="635" y="76" text-anchor="middle" fill="currentColor" font-size="13.5" font-weight="800">Komputer / PC 1</text>
+
+              <g transform="translate(580,88)">
+      <rect x="6" y="2" width="66" height="44" rx="5" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+      <rect x="11" y="7" width="56" height="32" rx="2" fill="#0ea5e9" opacity="0.35"/>
+      <line x1="16" y1="16" x2="54" y2="16" stroke="#e0f2fe" stroke-width="2" opacity="0.8"/>
+      <line x1="16" y1="23" x2="44" y2="23" stroke="#bae6fd" stroke-width="2" opacity="0.7"/>
+      <rect x="32" y="46" width="14" height="6" fill="#64748b"/>
+      <rect x="22" y="52" width="34" height="4" rx="2" fill="#94a3b8"/>
+      <rect x="82" y="6" width="22" height="48" rx="4" fill="#0f172a" stroke="#64748b" stroke-width="1.8"/>
+      <circle cx="93" cy="14" r="2.2" fill="#22c55e"/>
+      <line x1="87" y1="24" x2="99" y2="24" stroke="#475569" stroke-width="2"/>
+      <line x1="87" y1="30" x2="99" y2="30" stroke="#475569" stroke-width="2"/>
+    </g>
+              <text x="635" y="160" text-anchor="middle" fill="currentColor" font-size="13.5" font-weight="800">Komputer / Laptop 2</text>
+            </svg>
+          </div>
+        
+          <div class="mini-glossary" style="margin-top:12px;"><strong>Glosarium Singkat:</strong> <em>UTP</em> = kabel pasangan terpilin tanpa foil; <em>Router</em> = pengarah paket antarjaringan; <em>Switch</em> = penghubung perangkat dalam LAN; <em>NIC</em> = kartu jaringan; <em>Cat 5e/6</em> = standar kecepatan kabel.</div>
+        </div>
+          <div style="margin-top:12px;"><div class="card">
+            <h3>5. Kategori Twisted Pair (UTP/STP)</h3>
+            <ul class="clean">
+              <li><strong>Cat 5e:</strong> hingga 1 Gbps, 100 MHz, 100 m.</li>
+              <li><strong>Cat 6:</strong> hingga 1 Gbps (10 Gbps s.d. ~55 m), 250 MHz.</li>
+              <li><strong>Cat 6A:</strong> 10 Gbps penuh 100 m, 500 MHz.</li>
+              <li><strong>Cat 7 / Cat 8:</strong> 10–40 Gbps (Cat 8 maks. 30 m), khusus <em>data center</em>.</li>
+            </ul>
+          </div></div></div>
+        <div id="cable-stp" class="panel">
+          <div class="grid-2" style="margin-bottom:16px;">
+            <div class="diagram-box">
+              <h4>Tampak Luar (STP + Foil)</h4>
+              <svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="54" width="180" height="42" rx="21" fill="#0f172a"/>
+                <line x1="30" y1="75" x2="195" y2="75" stroke="#38bdf8" stroke-width="2" class="anim-dash-fast" opacity="0.7"/>
+                <text x="110" y="79" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Jaket Luar</text>
+                <rect x="200" y="59" width="75" height="32" fill="#94a3b8"/>
+                <text x="237" y="79" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="800">Foil</text>
+                <rect x="275" y="42" width="110" height="66" rx="8" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                <rect x="368" y="50" width="12" height="50" fill="#eab308"/>
+                <text x="330" y="130" text-anchor="middle" fill="#64748b" font-size="14" font-weight="700">RJ-45 Shielded</text>
+              </svg>
+            </div>
+            <div class="diagram-box">
+              <h4>Penampang Dalam (Cutaway STP)</h4>
+              <svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="120" cy="75" r="54" fill="#0f172a"/>
+                <circle cx="120" cy="75" r="44" fill="#94a3b8" stroke="#e2e8f0" stroke-width="3" stroke-dasharray="6 4" class="anim-spin"/>
+                <circle cx="120" cy="75" r="36" fill="#f8fafc"/>
+                <circle cx="105" cy="62" r="9" fill="#f97316"/>
+                <circle cx="135" cy="62" r="9" fill="#16a34a"/>
+                <circle cx="105" cy="88" r="9" fill="#2563eb"/>
+                <circle cx="135" cy="88" r="9" fill="#92400e"/>
+                <line x1="174" y1="44" x2="225" y2="42" stroke="#0f766e" stroke-width="2" class="anim-dash"/>
+                <text x="232" y="46" fill="#0f172a" font-size="14" font-weight="700">Jaket Luar</text>
+                <line x1="164" y1="75" x2="225" y2="75" stroke="#0f766e" stroke-width="2" class="anim-dash"/>
+                <text x="232" y="79" fill="#0f172a" font-size="14" font-weight="700">Aluminium Foil / Shield</text>
+                <line x1="145" y1="100" x2="225" y2="108" stroke="#0f766e" stroke-width="2" class="anim-dash"/>
+                <text x="232" y="112" fill="#0f172a" font-size="14" font-weight="700">4 Pasang Tembaga Terpilin</text>
+              </svg>
+            </div>
+          </div>
+          <div class="card">
+            <h3>STP (Shielded Twisted Pair)</h3>
+            <p>Dilengkapi pembungkus aluminium foil atau anyaman tembaga untuk meredam gangguan sinyal elektromagnetik (EMI) di lingkungan dengan banyak perangkat listrik.</p>
+            <div class="spec-row">
+              <div class="spec-item"><span class="k">Jarak Efektif</span><span class="v">~100 m / segmen</span></div>
+              <div class="spec-item"><span class="k">Konektor</span><span class="v">RJ-45 (Shielded)</span></div>
+              <div class="spec-item"><span class="k">Ketahanan EMI</span><span class="v">Lebih baik dari UTP</span></div>
+              <div class="spec-item"><span class="k">Penggunaan</span><span class="v">Area ber-noise</span></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><h3>Kelebihan STP</h3><ul class="clean"><li>Lebih tahan EMI/RFI dibanding UTP berkat foil/shield.</li><li>Mengurangi <em>crosstalk</em> antar pasangan kawat.</li><li>Cocok untuk ruang server, panel listrik, dan area industri.</li></ul></div>
+            <div class="card"><h3>Kekurangan STP</h3><ul class="clean"><li>Lebih mahal dan lebih tebal/kaku dibanding UTP.</li><li>Wajib <em>grounding</em> yang benar; jika salah justru memicu <em>ground loop</em>.</li><li>Terminasi dan konektor shielded lebih rumit.</li></ul></div>
+          </div>
+
+          <div class="card" style="margin-top:16px;">
+          <h3>Detail Koneksi &amp; Diagram STP</h3>
+          <p><strong>Sinyal:</strong> Pulsa listrik diferensial dengan pelindung foil/anyaman logam. <strong>Dipakai ke mana?</strong> <strong>Switch ↔ Server/Patch Panel</strong>, <strong>Router/Switch ↔ PLC/Mesin Industri</strong>, dan jalur LAN yang melintasi area ber-<em>noise</em> tinggi.</p>
+          <div class="diagram-box" style="margin-top:14px;">
+            <h4>Diagram Koneksi STP: Router / Switch ↔ Server &amp; PLC Industri</h4>
+            <svg viewBox="10 14 765 128" xmlns="http://www.w3.org/2000/svg">
+              <g transform="translate(20,32)">
+      <rect x="0" y="18" width="108" height="38" rx="6" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
+      <rect x="8" y="25" width="92" height="10" rx="2" fill="#1e293b"/>
+      <circle cx="15" cy="30" r="2.2" fill="#22c55e"/><circle cx="24" cy="30" r="2.2" fill="#22c55e"/>
+      <circle cx="33" cy="30" r="2.2" fill="#38bdf8"/><circle cx="42" cy="30" r="2.2" fill="#22c55e"/>
+      <circle cx="51" cy="30" r="2.2" fill="#eab308"/><circle cx="60" cy="30" r="2.2" fill="#22c55e"/>
+      <circle cx="69" cy="30" r="2.2" fill="#22c55e"/><circle cx="78" cy="30" r="2.2" fill="#38bdf8"/>
+      <rect x="10" y="42" width="10" height="7" rx="1" fill="#334155"/><rect x="24" y="42" width="10" height="7" rx="1" fill="#334155"/>
+      <rect x="38" y="42" width="10" height="7" rx="1" fill="#334155"/><rect x="52" y="42" width="10" height="7" rx="1" fill="#334155"/>
+      <rect x="66" y="42" width="10" height="7" rx="1" fill="#334155"/><rect x="80" y="42" width="10" height="7" rx="1" fill="#334155"/>
+    </g>
+              <text x="74" y="108" text-anchor="middle" fill="currentColor" font-size="14" font-weight="800">Router / Switch</text>
+              <text x="74" y="124" text-anchor="middle" fill="#64748b" font-size="12.5">Shielded Port</text>
+
+              <rect x="155" y="54" width="460" height="26" rx="6" fill="#94a3b8" opacity="0.35"/>
+              <line x1="160" y1="67" x2="610" y2="67" stroke="#0284c7" stroke-width="4" class="anim-dash-fast"/>
+              <text x="385" y="44" text-anchor="middle" fill="#0284c7" font-size="11" font-weight="800">STP + Foil Grounding (Listrik)</text>
+
+              <g transform="translate(630,22)">
+      <rect x="8" y="4" width="84" height="68" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+      <rect x="15" y="12" width="70" height="14" rx="2" fill="#1e293b"/><circle cx="22" cy="19" r="2.5" fill="#22c55e"/><circle cx="31" cy="19" r="2.5" fill="#38bdf8"/>
+      <rect x="15" y="31" width="70" height="14" rx="2" fill="#1e293b"/><circle cx="22" cy="38" r="2.5" fill="#22c55e"/><circle cx="31" cy="38" r="2.5" fill="#22c55e"/>
+      <rect x="15" y="50" width="70" height="14" rx="2" fill="#1e293b"/><circle cx="22" cy="57" r="2.5" fill="#eab308"/><circle cx="31" cy="57" r="2.5" fill="#22c55e"/>
+    </g>
+              <text x="680" y="108" text-anchor="middle" fill="currentColor" font-size="14" font-weight="800">Server / PLC Industri</text>
+              <text x="680" y="124" text-anchor="middle" fill="#64748b" font-size="12.5">Bebas EMI berlebih</text>
+            </svg>
+          </div>
+        
+          <div class="mini-glossary" style="margin-top:12px;"><strong>Glosarium Singkat:</strong> <em>STP</em> = kabel terpilin berlapis pelindung logam; <em>Grounding</em> = pentanahan ke bumi; <em>Patch Panel</em> = panel terminal kabel; <em>PLC</em> = komputer pengontrol mesin industri; <em>EMI / Noise</em> = gangguan gelombang elektromagnetik.</div>
+        </div></div>
+        <div id="cable-coax" class="panel">
+          <div class="grid-2" style="margin-bottom:16px;">
+            <div class="diagram-box">
+              <h4>Tampak Luar (Coaxial + BNC)</h4>
+              <svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="54" width="170" height="42" rx="10" fill="#1e293b"/>
+                <line x1="30" y1="75" x2="185" y2="75" stroke="#fbbf24" stroke-width="2.5" class="anim-dash-fast" opacity="0.8"/>
+                <rect x="190" y="60" width="45" height="30" fill="#94a3b8"/>
+                <rect x="235" y="65" width="35" height="20" fill="#f1f5f9" stroke="#cbd5e1"/>
+                <line x1="270" y1="75" x2="310" y2="75" stroke="#d97706" stroke-width="6"/>
+                <rect x="310" y="48" width="82" height="54" rx="6" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                <text x="351" y="128" text-anchor="middle" fill="#64748b" font-size="14" font-weight="700">Konektor BNC</text>
+              </svg>
+            </div>
+            <div class="diagram-box">
+              <h4>Penampang Dalam (Cutaway Coaxial)</h4>
+              <svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="120" cy="75" r="54" fill="#1e293b"/>
+                <circle cx="120" cy="75" r="42" fill="#94a3b8" stroke="#e2e8f0" stroke-width="3" stroke-dasharray="4 3" class="anim-spin"/>
+                <circle cx="120" cy="75" r="30" fill="#f8fafc"/>
+                <circle cx="120" cy="75" r="14" fill="#f59e0b" class="anim-pulse"/>
+                <circle cx="120" cy="75" r="11" fill="#d97706"/>
+                <line x1="174" y1="40" x2="225" y2="34" stroke="#0f766e" stroke-width="2" class="anim-dash"/>
+                <text x="232" y="38" fill="#0f172a" font-size="14" font-weight="700">Jaket Luar</text>
+                <line x1="162" y1="62" x2="225" y2="62" stroke="#0f766e" stroke-width="2" class="anim-dash"/>
+                <text x="232" y="66" fill="#0f172a" font-size="14" font-weight="700">Anyaman Logam (Shield)</text>
+                <line x1="150" y1="88" x2="225" y2="88" stroke="#0f766e" stroke-width="2" class="anim-dash"/>
+                <text x="232" y="92" fill="#0f172a" font-size="14" font-weight="700">Isolator Dielektrik</text>
+                <line x1="131" y1="112" x2="225" y2="116" stroke="#0f766e" stroke-width="2" class="anim-dash"/>
+                <text x="232" y="120" fill="#0f172a" font-size="14" font-weight="700">Konduktor Tembaga Pusat</text>
+              </svg>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Kabel Coaxial</h3>
+            <p>Konduktor tembaga di pusat yang dilapisi isolator, pelindung anyaman logam, dan jaket luar. Umum pada TV kabel atau jaringan LAN lama (BNC).</p>
+            <div class="spec-row">
+              <div class="spec-item"><span class="k">Jarak Efektif</span><span class="v">300–500 m</span></div>
+              <div class="spec-item"><span class="k">Konektor</span><span class="v">BNC / F-type</span></div>
+              <div class="spec-item"><span class="k">Ketahanan Noise</span><span class="v">Cukup baik</span></div>
+              <div class="spec-item"><span class="k">Instalasi</span><span class="v">Cocok bawah tanah</span></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><h3>Kelebihan</h3><ul class="clean"><li>Lebih tahan interferensi dibanding UTP.</li><li>Jangkauan 300–500 m per segmen.</li><li>Relatif aman untuk instalasi bawah tanah.</li></ul></div>
+            <div class="card"><h3>Kekurangan</h3><ul class="clean"><li>Kaku dan kurang fleksibel di ruang sempit.</li><li>Konektor BNC mulai langka di perangkat modern.</li><li>Terpengaruh fluktuasi suhu ekstrem.</li></ul></div>
+          </div>
+
+          <div class="card" style="margin-top:16px;">
+          <h3>Detail Koneksi &amp; Diagram Coaxial</h3>
+          <p><strong>Sinyal:</strong> Sinyal listrik / frekuensi radio (RF) pada konduktor tembaga pusat. <strong>Dipakai ke mana?</strong> <strong>Tiang/Splitter ISP ↔ Modem Kabel</strong>, <strong>Kamera CCTV Analog ↔ DVR</strong>, serta jaringan bus lama (bukan pengganti utama router-ke-PC modern).</p>
+          <div class="diagram-box" style="margin-top:14px;">
+            <h4>Diagram Koneksi Coaxial: ISP / CCTV ↔ Modem / DVR ↔ Router &amp; PC</h4>
+            <svg viewBox="15 18 765 120" xmlns="http://www.w3.org/2000/svg">
+              <g transform="translate(20,22)">
+      <rect x="8" y="4" width="84" height="68" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+      <rect x="15" y="12" width="70" height="14" rx="2" fill="#1e293b"/><circle cx="22" cy="19" r="2.5" fill="#22c55e"/><circle cx="31" cy="19" r="2.5" fill="#38bdf8"/>
+      <rect x="15" y="31" width="70" height="14" rx="2" fill="#1e293b"/><circle cx="22" cy="38" r="2.5" fill="#22c55e"/><circle cx="31" cy="38" r="2.5" fill="#22c55e"/>
+      <rect x="15" y="50" width="70" height="14" rx="2" fill="#1e293b"/><circle cx="22" cy="57" r="2.5" fill="#eab308"/><circle cx="31" cy="57" r="2.5" fill="#22c55e"/>
+    </g>
+              <text x="70" y="108" text-anchor="middle" fill="currentColor" font-size="14" font-weight="800">Node ISP / CCTV</text>
+              <text x="70" y="124" text-anchor="middle" fill="#64748b" font-size="12.5">Konektor BNC / F-Type</text>
+
+              <line x1="128" y1="62" x2="295" y2="62" stroke="#d97706" stroke-width="5" class="anim-dash-fast"/>
+              <text x="211" y="48" text-anchor="middle" fill="#d97706" font-size="11" font-weight="800">Coaxial RG-6/RG-58 (RF)</text>
+
+              <g transform="translate(295,30)">
+      <rect x="4" y="16" width="96" height="44" rx="7" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+      <circle cx="20" cy="38" r="3.5" fill="#22c55e"/><circle cx="33" cy="38" r="3.5" fill="#fbbf24"/><circle cx="46" cy="38" r="3.5" fill="#38bdf8"/>
+      <rect x="60" y="30" width="34" height="16" rx="3" fill="#0f172a"/>
+    </g>
+              <text x="347" y="108" text-anchor="middle" fill="currentColor" font-size="14" font-weight="800">Modem / DVR</text>
+              <text x="347" y="124" text-anchor="middle" fill="#64748b" font-size="12.5">Demodulasi ke LAN</text>
+
+              <line x1="405" y1="62" x2="545" y2="62" stroke="#14b8a6" stroke-width="4" class="anim-dash-fast"/>
+
+              <g transform="translate(545,30)">
+      <rect x="4" y="22" width="76" height="32" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+      <circle cx="18" cy="38" r="3" fill="#22c55e"/><circle cx="28" cy="38" r="3" fill="#38bdf8"/>
+      <rect x="42" y="34" width="30" height="8" rx="2" fill="#1e293b"/>
+      <line x1="20" y1="22" x2="12" y2="2" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="12" cy="2" r="2.5" fill="#38bdf8"/>
+      <line x1="64" y1="22" x2="72" y2="2" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="72" cy="2" r="2.5" fill="#38bdf8"/>
+    </g>
+              <g transform="translate(665,30)">
+      <rect x="6" y="2" width="66" height="44" rx="5" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+      <rect x="11" y="7" width="56" height="32" rx="2" fill="#0ea5e9" opacity="0.35"/>
+      <line x1="16" y1="16" x2="54" y2="16" stroke="#e0f2fe" stroke-width="2" opacity="0.8"/>
+      <line x1="16" y1="23" x2="44" y2="23" stroke="#bae6fd" stroke-width="2" opacity="0.7"/>
+      <rect x="32" y="46" width="14" height="6" fill="#64748b"/>
+      <rect x="22" y="52" width="34" height="4" rx="2" fill="#94a3b8"/>
+      <rect x="82" y="6" width="22" height="48" rx="4" fill="#0f172a" stroke="#64748b" stroke-width="1.8"/>
+      <circle cx="93" cy="14" r="2.2" fill="#22c55e"/>
+      <line x1="87" y1="24" x2="99" y2="24" stroke="#475569" stroke-width="2"/>
+      <line x1="87" y1="30" x2="99" y2="30" stroke="#475569" stroke-width="2"/>
+    </g>
+              <text x="650" y="108" text-anchor="middle" fill="currentColor" font-size="14" font-weight="800">Router &amp; Komputer</text>
+            </svg>
+          </div>
+        
+          <div class="mini-glossary" style="margin-top:12px;"><strong>Glosarium Singkat:</strong> <em>RF</em> = frekuensi radio; <em>Splitter</em> = pembagi jalur sinyal; <em>DVR</em> = perekam video CCTV analog; <em>Demodulasi</em> = pengubahan sinyal RF menjadi data jaringan.</div>
+        </div></div>
+        <div id="cable-fiber" class="panel">
+          <div class="grid-2" style="margin-bottom:16px;">
+            <div class="diagram-box">
+              <h4>Tampak Luar (Fiber Optik)</h4>
+              <svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="60" width="210" height="30" rx="15" fill="#eab308"/>
+                <line x1="25" y1="75" x2="225" y2="75" stroke="#fff" stroke-width="2.5" class="anim-dash-fast" opacity="0.85"/>
+                <text x="125" y="79" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="800">Jaket Serat Optik</text>
+                <rect x="230" y="67" width="50" height="16" fill="#e2e8f0"/>
+                <rect x="280" y="48" width="102" height="54" rx="6" fill="#0284c7"/>
+                <rect x="372" y="66" width="22" height="18" rx="3" fill="#f8fafc"/>
+                <text x="331" y="128" text-anchor="middle" fill="#64748b" font-size="14" font-weight="700">Konektor SC / LC / ST</text>
+              </svg>
+            </div>
+            <div class="diagram-box">
+              <h4>Animasi Pantulan Cahaya (TIR)</h4>
+              <svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="25" width="380" height="100" rx="12" fill="#0f172a"/>
+                <rect x="20" y="45" width="380" height="60" fill="#1e293b"/>
+                <rect x="20" y="60" width="380" height="30" fill="#ecfeff"/>
+                <polyline points="20,75 80,62 140,88 200,62 260,88 320,62 390,82" fill="none" stroke="#99f6e4" stroke-width="2.5" stroke-linejoin="round" opacity="0.5"/>
+                <polyline points="20,75 80,62 140,88 200,62 260,88 320,62 390,82" fill="none" stroke="#0d9488" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" class="anim-light"/>
+                <text x="32" y="39" fill="#e2e8f0" font-size="11" font-weight="700">Buffer / Jacket</text>
+                <text x="32" y="57" fill="#cbd5e1" font-size="11" font-weight="700">Cladding</text>
+                <text x="326" y="79" fill="#0f766e" font-size="11" font-weight="800">Core (Cahaya)</text>
+              </svg>
+            </div>
+          </div>
+          <div class="diagram-box" style="margin-bottom:16px;">
+            <h4>Penampang Dalam &amp; Urutan Lapisan (Cutaway Fiber Optik)</h4>
+            <svg viewBox="0 0 760 190" xmlns="http://www.w3.org/2000/svg">
+              <!-- Cross-section concentric layers -->
+              <circle cx="115" cy="95" r="70" fill="#eab308"/>
+              <circle cx="115" cy="95" r="56" fill="#d97706" stroke="#fef08a" stroke-width="2" stroke-dasharray="6 4" class="anim-spin"/>
+              <circle cx="115" cy="95" r="42" fill="#64748b"/>
+              <circle cx="115" cy="95" r="24" fill="#e0f2fe"/>
+              <circle cx="115" cy="95" r="11" fill="#0d9488" class="anim-pulse"/>
+
+              <!-- Longitudinal stepped cutaway -->
+              <rect x="215" y="35" width="250" height="120" rx="14" fill="#eab308"/>
+              <rect x="275" y="48" width="190" height="94" rx="10" fill="#b45309"/>
+              <rect x="325" y="61" width="140" height="68" rx="6" fill="#64748b"/>
+              <rect x="375" y="75" width="90" height="40" rx="4" fill="#e0f2fe"/>
+              <line x1="215" y1="95" x2="465" y2="95" stroke="#0f766e" stroke-width="4" class="anim-light"/>
+              <text x="245" y="99" fill="#0f172a" font-size="10.5" font-weight="800">Jacket</text>
+              <text x="296" y="99" fill="#fef9c3" font-size="10.5" font-weight="800">Aramid</text>
+              <text x="342" y="99" fill="#f8fafc" font-size="10.5" font-weight="800">Cladding</text>
+              <text x="415" y="99" fill="#0f766e" font-size="10.5" font-weight="800">Core</text>
+
+              <!-- Callout labels -->
+              <line x1="465" y1="45" x2="505" y2="45" stroke="#eab308" stroke-width="2.5"/>
+              <text x="513" y="49" fill="currentColor" font-size="14" font-weight="800">1. Outer Jacket</text>
+              <text x="513" y="63" fill="#64748b" font-size="10.5">Pelindung luar tahan cuaca &amp; abrasi</text>
+
+              <line x1="465" y1="78" x2="505" y2="78" stroke="#d97706" stroke-width="2.5"/>
+              <text x="513" y="82" fill="currentColor" font-size="14" font-weight="800">2. Strength Member / Buffer</text>
+              <text x="513" y="96" fill="#64748b" font-size="10.5">Serat aramid/Kevlar &amp; coating penahan tarik</text>
+
+              <line x1="465" y1="112" x2="505" y2="112" stroke="#64748b" stroke-width="2.5"/>
+              <text x="513" y="116" fill="currentColor" font-size="14" font-weight="800">3. Cladding</text>
+              <text x="513" y="130" fill="#64748b" font-size="10.5">Indeks bias lebih rendah untuk memantulkan cahaya</text>
+
+              <line x1="465" y1="146" x2="505" y2="146" stroke="#0d9488" stroke-width="2.5"/>
+              <text x="513" y="150" fill="currentColor" font-size="14" font-weight="800">4. Core (Inti)</text>
+              <text x="513" y="164" fill="#64748b" font-size="10.5">Jalur utama pulsa cahaya (kaca/plastik)</text>
+            </svg>
+          </div>
+          <div class="diagram-box" style="margin-bottom:16px;">
+            <h4>Animasi Konversi Sinyal: Listrik → Cahaya → Listrik (E/O &amp; O/E)</h4>
+            <svg viewBox="0 0 760 155" xmlns="http://www.w3.org/2000/svg">
+              <!-- Node A: Switch/Router -->
+              <rect x="10" y="42" width="110" height="68" rx="10" fill="#1e293b"/>
+              <text x="65" y="68" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">Router / Switch</text>
+              <text x="65" y="84" text-anchor="middle" fill="#38bdf8" font-size="12.5" font-weight="700">Sinyal Listrik</text>
+              <text x="65" y="98" text-anchor="middle" fill="#94a3b8" font-size="9">(0 &amp; 1 biner)</text>
+
+              <!-- Electrical arrow in -->
+              <line x1="120" y1="76" x2="178" y2="76" stroke="#38bdf8" stroke-width="3.5" class="anim-dash-fast"/>
+              <polygon points="178,70 190,76 178,82" fill="#38bdf8"/>
+
+              <!-- Tx: Optical Transmitter (LED / Laser Diode) -->
+              <rect x="190" y="34" width="115" height="84" rx="10" fill="#0f766e"/>
+              <text x="247" y="60" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">Transmitter (Tx)</text>
+              <text x="247" y="76" text-anchor="middle" fill="#ccfbf1" font-size="12.5" font-weight="700">LED / Laser Diode</text>
+              <text x="247" y="92" text-anchor="middle" fill="#99f6e4" font-size="9">(E/O Converter)</text>
+              <text x="247" y="106" text-anchor="middle" fill="#fef08a" font-size="8.5" font-weight="700">SFP / Media Conv.</text>
+
+              <!-- Optical Fiber link -->
+              <rect x="305" y="60" width="150" height="32" rx="6" fill="#0f172a"/>
+              <polyline points="308,76 332,65 356,87 380,65 404,87 428,65 452,76" fill="none" stroke="#99f6e4" stroke-width="2" opacity="0.45"/>
+              <polyline points="308,76 332,65 356,87 380,65 404,87 428,65 452,76" fill="none" stroke="#2dd4bf" stroke-width="4" stroke-linecap="round" class="anim-light"/>
+              <text x="380" y="112" text-anchor="middle" fill="#0f766e" font-size="12.5" font-weight="800">Pulsa Cahaya (TIR)</text>
+
+              <!-- Rx: Optical Receiver (Photodiode) -->
+              <rect x="455" y="34" width="115" height="84" rx="10" fill="#0284c7"/>
+              <text x="512" y="60" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">Receiver (Rx)</text>
+              <text x="512" y="76" text-anchor="middle" fill="#e0f2fe" font-size="12.5" font-weight="700">Photodiode / APD</text>
+              <text x="512" y="92" text-anchor="middle" fill="#bae6fd" font-size="9">(O/E Converter)</text>
+              <text x="512" y="106" text-anchor="middle" fill="#fef08a" font-size="8.5" font-weight="700">SFP / ONT / Modem</text>
+
+              <!-- Electrical arrow out -->
+              <line x1="570" y1="76" x2="628" y2="76" stroke="#38bdf8" stroke-width="3.5" class="anim-dash-fast"/>
+              <polygon points="628,70 640,76 628,82" fill="#38bdf8"/>
+
+              <!-- Node B: Switch/Router -->
+              <rect x="640" y="42" width="110" height="68" rx="10" fill="#1e293b"/>
+              <text x="695" y="68" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">Router / Switch</text>
+              <text x="695" y="84" text-anchor="middle" fill="#38bdf8" font-size="12.5" font-weight="700">Sinyal Listrik</text>
+              <text x="695" y="98" text-anchor="middle" fill="#94a3b8" font-size="9">(0 &amp; 1 biner)</text>
+
+              <text x="380" y="142" text-anchor="middle" fill="#64748b" font-size="10.5" font-weight="700">Di dunia nyata, Tx &amp; Rx dikemas jadi satu modul: SFP/SFP+ Transceiver, Media Converter, atau ONT (Modem Fiber).</text>
+            </svg>
+          </div>
+          <div class="card">
+            <h3>Fiber Optik (Serat Optik)</h3>
+            <p>Memanfaatkan pembiasan cahaya (<em>Total Internal Reflection</em>) melalui serat kaca atau plastik halus untuk menyalurkan data berkecepatan tinggi.</p>
+            <div class="spec-row">
+              <div class="spec-item"><span class="k">Kecepatan</span><span class="v">Gbps – Tbps</span></div>
+              <div class="spec-item"><span class="k">Jarak Efektif</span><span class="v">Puluhan km</span></div>
+              <div class="spec-item"><span class="k">Konektor</span><span class="v">ST / SC / LC</span></div>
+              <div class="spec-item"><span class="k">Keamanan</span><span class="v">Sulit disadap fisik</span></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><h3>Kelebihan</h3><ul class="clean"><li>Bandwidth &amp; kecepatan sangat tinggi (Gbps–Tbps).</li><li>Jarak puluhan km tanpa degradasi berarti.</li><li>Bebas EMI/petir dan lebih aman secara fisik.</li></ul></div>
+            <div class="card"><h3>Kekurangan</h3><ul class="clean"><li>Biaya kabel dan splicer relatif mahal.</li><li>Instalasi rumit, butuh teknisi bersertifikat.</li><li>Tidak boleh ditekuk tajam (serat bisa patah).</li></ul></div>
+          </div>
+
+          <div class="card" style="margin-top:16px;">
+          <h3>Detail Koneksi &amp; Diagram Fiber Optik</h3>
+          <p><strong>Sinyal:</strong> Pulsa cahaya (wajib konversi <strong>Listrik → Cahaya → Listrik</strong>). <strong>Dipakai ke mana?</strong> <strong>Router ↔ Router</strong> (<em>backbone</em> ISP), <strong>Switch Core ↔ Switch Gedung</strong>, <strong>OLT ↔ ONT</strong> (FTTH), dan <strong>Data Center ↔ Data Center</strong>.</p>
+          <div class="diagram-box" style="margin-top:14px;">
+            <h4>Diagram Koneksi Fiber Optik: Router ↔ Router (SFP) &amp; OLT ↔ ONT → PC</h4>
+            <svg viewBox="14 22 775 112" xmlns="http://www.w3.org/2000/svg">
+              <g transform="translate(18,30)">
+      <rect x="4" y="22" width="76" height="32" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+      <circle cx="18" cy="38" r="3" fill="#22c55e"/><circle cx="28" cy="38" r="3" fill="#38bdf8"/>
+      <rect x="42" y="34" width="30" height="8" rx="2" fill="#1e293b"/>
+      <line x1="20" y1="22" x2="12" y2="2" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="12" cy="2" r="2.5" fill="#38bdf8"/>
+      <line x1="64" y1="22" x2="72" y2="2" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="72" cy="2" r="2.5" fill="#38bdf8"/>
+    </g>
+              <text x="60" y="108" text-anchor="middle" fill="currentColor" font-size="14" font-weight="800">Router A / OLT</text>
+              <text x="60" y="124" text-anchor="middle" fill="#64748b" font-size="12.5">Modul SFP (E/O)</text>
+
+              <rect x="115" y="54" width="275" height="22" rx="6" fill="#0f172a"/>
+              <line x1="120" y1="65" x2="385" y2="65" stroke="#2dd4bf" stroke-width="4" class="anim-light"/>
+              <text x="252" y="43" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="800">Fiber Optik (Cahaya)</text>
+
+              <g transform="translate(390,30)">
+      <rect x="4" y="16" width="96" height="44" rx="7" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+      <circle cx="20" cy="38" r="3.5" fill="#22c55e"/><circle cx="33" cy="38" r="3.5" fill="#fbbf24"/><circle cx="46" cy="38" r="3.5" fill="#38bdf8"/>
+      <rect x="60" y="30" width="34" height="16" rx="3" fill="#0f172a"/>
+    </g>
+              <text x="442" y="108" text-anchor="middle" fill="currentColor" font-size="14" font-weight="800">Router B / ONT</text>
+              <text x="442" y="124" text-anchor="middle" fill="#64748b" font-size="12.5">SFP / O/E Converter</text>
+
+              <line x1="498" y1="65" x2="585" y2="65" stroke="#38bdf8" stroke-width="4" class="anim-dash-fast"/>
+
+              <g transform="translate(585,30)">
+      <rect x="0" y="18" width="108" height="38" rx="6" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
+      <rect x="8" y="25" width="92" height="10" rx="2" fill="#1e293b"/>
+      <circle cx="15" cy="30" r="2.2" fill="#22c55e"/><circle cx="24" cy="30" r="2.2" fill="#22c55e"/>
+      <circle cx="33" cy="30" r="2.2" fill="#38bdf8"/><circle cx="42" cy="30" r="2.2" fill="#22c55e"/>
+      <circle cx="51" cy="30" r="2.2" fill="#eab308"/><circle cx="60" cy="30" r="2.2" fill="#22c55e"/>
+      <circle cx="69" cy="30" r="2.2" fill="#22c55e"/><circle cx="78" cy="30" r="2.2" fill="#38bdf8"/>
+      <rect x="10" y="42" width="10" height="7" rx="1" fill="#334155"/><rect x="24" y="42" width="10" height="7" rx="1" fill="#334155"/>
+      <rect x="38" y="42" width="10" height="7" rx="1" fill="#334155"/><rect x="52" y="42" width="10" height="7" rx="1" fill="#334155"/>
+      <rect x="66" y="42" width="10" height="7" rx="1" fill="#334155"/><rect x="80" y="42" width="10" height="7" rx="1" fill="#334155"/>
+    </g>
+              <g transform="translate(705,30)">
+      <rect x="6" y="2" width="66" height="44" rx="5" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+      <rect x="11" y="7" width="56" height="32" rx="2" fill="#0ea5e9" opacity="0.35"/>
+      <line x1="16" y1="16" x2="54" y2="16" stroke="#e0f2fe" stroke-width="2" opacity="0.8"/>
+      <line x1="16" y1="23" x2="44" y2="23" stroke="#bae6fd" stroke-width="2" opacity="0.7"/>
+      <rect x="32" y="46" width="14" height="6" fill="#64748b"/>
+      <rect x="22" y="52" width="34" height="4" rx="2" fill="#94a3b8"/>
+      <rect x="82" y="6" width="22" height="48" rx="4" fill="#0f172a" stroke="#64748b" stroke-width="1.8"/>
+      <circle cx="93" cy="14" r="2.2" fill="#22c55e"/>
+      <line x1="87" y1="24" x2="99" y2="24" stroke="#475569" stroke-width="2"/>
+      <line x1="87" y1="30" x2="99" y2="30" stroke="#475569" stroke-width="2"/>
+    </g>
+              <text x="695" y="108" text-anchor="middle" fill="currentColor" font-size="14" font-weight="800">Switch &amp; PC</text>
+            </svg>
+          </div>
+        
+          <div class="mini-glossary" style="margin-top:12px;"><strong>Glosarium Singkat:</strong> <em>Backbone</em> = jalur utama berkapasitas besar; <em>SFP</em> = modul transceiver optik; <em>OLT</em> = perangkat pusat fiber di ISP; <em>ONT</em> = modem fiber di sisi pengguna; <em>FTTH</em> = jaringan fiber langsung ke rumah.</div>
+        </div>
+          <div style="margin-top:12px;"><div class="card">
+            <h3>6. Singlemode vs Multimode Fiber</h3>
+            <ul class="clean">
+              <li><strong>Singlemode (SMF):</strong> inti ~9 µm, <em>Laser Diode</em>, jarak puluhan–ratusan km.</li>
+              <li><strong>Multimode (MMF):</strong> inti 50/62,5 µm, LED/VCSEL, jarak pendek (≤ 550 m).</li>
+            </ul>
+            <div class="grid-2" style="margin-top:14px;">
+              <div class="diagram-box">
+                <h4>Singlemode Fiber (SMF) — ~9 µm</h4>
+                <svg viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="12" y="14" width="336" height="92" rx="10" fill="#0f172a"/>
+                  <rect x="12" y="34" width="336" height="52" fill="#1e293b"/>
+                  <rect x="12" y="53" width="336" height="14" fill="#ecfeff"/>
+                  <line x1="12" y1="60" x2="348" y2="60" stroke="#0d9488" stroke-width="3.5" class="anim-light"/>
+                  <text x="22" y="29" fill="#cbd5e1" font-size="10" font-weight="700">Cladding</text>
+                  <text x="22" y="81" fill="#94a3b8" font-size="10">1 berkas lurus (dispersi minimal)</text>
+                </svg>
+              </div>
+              <div class="diagram-box">
+                <h4>Multimode Fiber (MMF) — 50 / 62,5 µm</h4>
+                <svg viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="12" y="14" width="336" height="92" rx="10" fill="#0f172a"/>
+                  <rect x="12" y="26" width="336" height="68" fill="#1e293b"/>
+                  <rect x="12" y="38" width="336" height="44" fill="#e0f2fe"/>
+                  <polyline points="12,60 72,43 132,77 192,43 252,77 312,43 348,56" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linejoin="round" class="anim-dash-fast"/>
+                  <polyline points="12,60 62,74 122,46 182,74 242,46 302,74 348,62" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" opacity="0.8"/>
+                  <text x="22" y="24" fill="#cbd5e1" font-size="10" font-weight="700">Core lebar</text>
+                  <text x="22" y="102" fill="#94a3b8" font-size="10">Banyak jalur pantul (jarak pendek)</text>
+                </svg>
+              </div>
+            </div>
+          </div></div></div>
+        </section>
+
+      <!-- ===== INSTALASI ===== -->
+      <section id="instalasi" class="page">
+        <h2 class="sec-title">Cara Instalasi</h2>
+        <p class="sec-sub">Urutan kerja pemasangan untuk masing-masing jenis kabel.</p>
+
+        <div class="tabs" id="stepTabs">
+          <button class="active" data-step="utp">UTP/STP (RJ-45)</button>
+          <button data-step="coax">Coaxial (BNC)</button>
+          <button data-step="fiber">Fiber Optik</button>
+        </div>
+
+        <div id="step-utp" class="panel active">
+          <div class="card">
+            <h3>Urutan Warna Standar T568B</h3>
+            <div class="wiring-strip">
+              <div class="wire"><div class="swatch w-wo"></div>1. P-Oranye</div>
+              <div class="wire"><div class="swatch w-o"></div>2. Oranye</div>
+              <div class="wire"><div class="swatch w-wg"></div>3. P-Hijau</div>
+              <div class="wire"><div class="swatch w-b"></div>4. Biru</div>
+              <div class="wire"><div class="swatch w-wb"></div>5. P-Biru</div>
+              <div class="wire"><div class="swatch w-g"></div>6. Hijau</div>
+              <div class="wire"><div class="swatch w-wbr"></div>7. P-Cokelat</div>
+              <div class="wire"><div class="swatch w-br"></div>8. Cokelat</div>
+            </div>
+          </div>
+          <div class="step"><div class="step-num">1</div><div><h4>Siapkan Alat</h4><p>Tang crimping, cable stripper, konektor RJ-45, dan LAN tester.</p></div></div>
+          <div class="step"><div class="step-num">2</div><div><h4>Kupas Jaket Luar</h4><p>Kupas sekitar 2 cm tanpa melukai isolasi tembaga di dalamnya.</p></div></div>
+          <div class="step"><div class="step-num">3</div><div><h4>Susun &amp; Ratakan</h4><p>Luruskan 8 kabel sesuai urutan T568A/T568B lalu potong rata.</p></div></div>
+          <div class="step"><div class="step-num">4</div><div><h4>Crimp &amp; Uji</h4><p>Masukkan ke RJ-45 hingga ujung pin terlihat, jepit dengan tang crimping, lalu uji memakai LAN tester.</p></div></div>
+        </div>
+
+        <div id="step-coax" class="panel">
+          <div class="step"><div class="step-num">1</div><div><h4>Kupas Bertahap</h4><p>Kupas jaket luar, tarik mundur anyaman logam, dan kupas isolator tanpa menggores tembaga tengah.</p></div></div>
+          <div class="step"><div class="step-num">2</div><div><h4>Pasang Konektor BNC</h4><p>Masukkan ferrule, dorong pin tengah ke konduktor pusat, lalu pasang bodi BNC.</p></div></div>
+          <div class="step"><div class="step-num">3</div><div><h4>Crimp &amp; Cek Kontinuitas</h4><p>Jepit ferrule dengan tang crimp coaxial dan pastikan inti pusat tidak menyentuh anyaman shield.</p></div></div>
+        </div>
+
+        <div id="step-fiber" class="panel">
+          <div class="step"><div class="step-num">1</div><div><h4>Jaga Radius Tekuk</h4><p>Hindari tekukan tajam saat penarikan agar serat kaca tidak patah.</p></div></div>
+          <div class="step"><div class="step-num">2</div><div><h4>Kupas, Bersihkan &amp; Cleave</h4><p>Buka jaket/coating, bersihkan dengan alkohol isopropil, lalu potong presisi dengan cleaver.</p></div></div>
+          <div class="step"><div class="step-num">3</div><div><h4>Splicing / Terminasi</h4><p>Sambung menggunakan fusion splicer atau pasang konektor SC/LC/ST dengan sleeve pelindung.</p></div></div>
+          <div class="step"><div class="step-num">4</div><div><h4>Uji Optik</h4><p>Periksa redaman dan titik gangguan memakai OTDR atau Visual Fault Locator.</p></div></div>
+        </div>
+      </section>
+
+      <!-- ===== SIMULASI & SATUAN ===== -->
+      <section id="simulasi" class="page">
+        <h2 class="sec-title">Simulasi &amp; Satuan</h2>
+        <p class="sec-sub">Hitung estimasi redaman kabel tembaga, link budget serat optik, dan pelajari arti satuan.</p>
+
+        <div class="grid-2" style="margin-bottom:22px;">
+          <div class="card">
+            <h3>Kalkulator Redaman Kabel Tembaga</h3>
+            <div class="field">
+              <label for="jenisKabel">Jenis Kabel</label>
+              <select id="jenisKabel">
+                <option value="100">UTP / STP (batas acuan ~100 m)</option>
+                <option value="500">Coaxial (batas acuan ~300–500 m)</option>
+              </select>
+            </div>
+            <div class="field"><label for="pLen">Panjang Segmen (m)</label><input id="pLen" type="number" value="100" min="1" /></div>
+            <div class="field"><label for="pLoss">Redaman per 100 m (dB/100 m)</label><input id="pLoss" type="number" value="22" step="0.1" min="0" /></div>
+            <button class="btn-primary" style="width:100%;" type="button" onclick="calcLoss()">Hitung Redaman</button>
+            <div id="lossOut" class="out-box"></div>
+          </div>
+
+          <div class="card">
+            <h3>Link Budget Serat Optik (Sederhana)</h3>
+            <div class="field"><label for="txDbm">Daya Kirim Tx (dBm)</label><input id="txDbm" type="number" value="2" step="0.1" /></div>
+            <div class="field"><label for="fiberKm">Panjang Serat (km)</label><input id="fiberKm" type="number" value="5" step="0.1" min="0" /></div>
+            <div class="field"><label for="attKm">Redaman Serat (dB/km)</label><input id="attKm" type="number" value="0.35" step="0.05" min="0" /></div>
+            <div class="field"><label for="miscLoss">Rugi Konektor &amp; Splice (dB)</label><input id="miscLoss" type="number" value="2" step="0.1" min="0" /></div>
+            <button class="btn-primary" style="width:100%;" type="button" onclick="calcFiber()">Hitung Daya Terima</button>
+            <div id="fiberOut" class="out-box"></div>
+          </div>
+        </div>
+
+        <h3 style="margin:0 0 12px;">Glosarium &amp; Penjelasan Semua Satuan</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Satuan</th><th>Nama</th><th>Arti Fisis</th><th>Contoh di Materi Kabel</th></tr></thead>
+            <tbody>
+              <tr><td><code>m / km</code></td><td>Meter / Kilometer</td><td>Panjang dan jarak segmen</td><td>100 m (UTP), 300–500 m (Coaxial), puluhan km (Fiber)</td></tr>
+              <tr><td><code>Hz / MHz / GHz</code></td><td>Hertz &amp; kelipatannya</td><td>Frekuensi / bandwidth</td><td>500 MHz pada uji redaman kabel</td></tr>
+              <tr><td><code>bps–Tbps</code></td><td>Bit per detik s.d. Terabit/s</td><td>Laju transfer data</td><td>Gbps hingga Tbps pada Fiber Optik</td></tr>
+              <tr><td><code>dB / dBm</code></td><td>Desibel / dB relatif 1 mW</td><td>Rasio logaritmik redaman/daya</td><td>21,6 dB/100 m (RG-58 pada 500 MHz)</td></tr>
+              <tr><td><code>Ω</code></td><td>Ohm</td><td>Impedansi karakteristik</td><td>50 Ω / 75 Ω pada kabel Coaxial</td></tr>
+              <tr><td><code>V</code></td><td>Volt</td><td>Tegangan listrik</td><td>Sinyal listrik pada kabel tembaga</td></tr>
+              <tr><td><code>s / ms</code></td><td>Detik / milidetik</td><td>Waktu / delay propagasi</td><td>Uji RTT dan latency</td></tr>
+              <tr><td><code>°</code></td><td>Derajat</td><td>Sudut pantul / tekukan</td><td>Larangan tekukan tajam Fiber Optik</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== PUSTAKA & JURNAL ===== -->
+      <section id="pustaka" class="page">
+        <h2 class="sec-title">Pustaka &amp; Jurnal Open-Access</h2>
+        <p class="sec-sub">Daftar buku ajar dan jurnal ilmiah beserta lokasi bab/bagian acuannya.</p>
+
+        <h3 style="margin:0 0 12px; font-size:1.05rem;">A. Buku Ajar &amp; E-Book (Open Textbook)</h3>
+
+        <div class="ref-item">
+          <h4>1. Peter L. Dordal — An Introduction to Computer Networks (2nd Edition)</h4>
+          <p class="meta">Lokasi acuan: <strong>Bab 3 (Physical Layer &amp; Transmission Media)</strong> dan <strong>Bab 6 (Ethernet)</strong>.</p>
+          <p class="meta">Buku ajar jaringan komputer dari Loyola University Chicago (lisensi Creative Commons). Membahas lapisan fisik, media transmisi kabel tembaga &amp; serat optik, Ethernet, serta parameter saluran.</p>
+          <div class="btn-row" style="margin-top:8px;">
+            <a href="https://intronetworks.cs.luc.edu/" target="_blank" rel="noopener">Baca Online →</a>
+            <a href="https://intronetworks.cs.luc.edu/1/ComputerNetworks.pdf" target="_blank" rel="noopener">Unduh PDF →</a>
+          </div>
+        </div>
+
+        <div class="ref-item">
+          <h4>2. Olivier Bonaventure — Computer Networking: Principles, Protocols and Practice (3rd Ed.)</h4>
+          <p class="meta">Lokasi acuan: <strong>Bagian Physical Layer</strong> (<em>Guided Transmission Media</em> &amp; <em>Link Layer/Ethernet</em>).</p>
+          <p class="meta">Buku ajar open-source (CC BY 4.0) dari UCLouvain. Mengupas karakteristik media transmisi fisik, redaman sinyal, serta standar kabel jaringan.</p>
+          <div class="btn-row" style="margin-top:8px;">
+            <a href="https://beta.computer-networking.info/" target="_blank" rel="noopener">Baca Online →</a>
+            <a href="https://oer.uclouvain.be/jspui/handle/20.500.12279/37" target="_blank" rel="noopener">Repositori &amp; PDF →</a>
+          </div>
+        </div>
+
+        <div class="ref-item">
+          <h4>3. Behrouz A. Forouzan (2013) — Data Communications and Networking (5th Ed.)</h4>
+          <p class="meta">Lokasi acuan: <strong>Bab 7 (Transmission Media)</strong> — subbab <em>Guided Media</em> (Twisted-Pair, Coaxial, Fiber-Optic).</p>
+          <p class="meta">Referensi klasik untuk media transmisi kabel; tersedia untuk dipinjam melalui akun mahasiswa di Internet Archive.</p>
+          <a href="https://archive.org/details/datacommunicatio0000foro_i8a0_5ed" target="_blank" rel="noopener">Buka di Internet Archive →</a>
+        </div>
+
+        <h3 style="margin:22px 0 12px; font-size:1.05rem;">B. Jurnal Ilmiah Open-Access (Full-Text PDF)</h3>
+
+        <div class="ref-item">
+          <h4>1. Twisted Pair — Nature Communications (2022, Open Access)</h4>
+          <p class="meta">Lokasi acuan: <strong>Bagian Results &amp; Methods</strong> — DOI: <code>10.1038/s41467-022-29631-8</code>.</p>
+          <p class="meta">Ergin Dinc dkk. — <em>Investigating the upper bound of high-frequency electromagnetic waves on unshielded twisted copper pairs</em>.</p>
+          <a href="https://www.nature.com/articles/s41467-022-29631-8" target="_blank" rel="noopener">Baca Artikel &amp; PDF di Nature →</a>
+        </div>
+
+        <div class="ref-item">
+          <h4>2. Coaxial vs Twisted Pair — Int. J. Electronic Devices and Networking (2026, Open Access)</h4>
+          <p class="meta">Lokasi acuan: <strong>Bagian Attenuation Analysis &amp; Tabel Perbandingan</strong>.</p>
+          <p class="meta"><em>Comparative analysis of signal attenuation in coaxial vs twisted pair cables for IoT sensor networks</em> — membandingkan koefisien redaman (dB/100 m) kabel RG-58 dan Cat 6 pada rentang 10 MHz–1 GHz.</p>
+          <a href="https://www.electronicnetjournal.com/article/92/7-1-2-215.pdf" target="_blank" rel="noopener">Unduh PDF →</a>
+        </div>
+
+        <div class="ref-item">
+          <h4>3. Fiber Optik vs Tembaga — MATEC Web of Conferences (2019, Open Access)</h4>
+          <p class="meta">Lokasi acuan: <strong>Artikel 05022</strong> (<em>Experimental Setup &amp; Results</em>) — DOI: <code>10.1051/matecconf/201928005022</code>.</p>
+          <p class="meta">Husnul Khatimi dkk. — <em>Performance Comparison Between Copper Cables and Fiber Optic in Data Transfer on Banjarmasin Weather Temperature Conditions</em>.</p>
+          <a href="https://www.matec-conferences.org/articles/matecconf/pdf/2019/29/matecconf_icsbe2019_05022.pdf" target="_blank" rel="noopener">Unduh PDF →</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function goPage(id) {
+      document.querySelectorAll("section.page").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll("#sideNav button").forEach(b => b.classList.toggle("active", b.dataset.page === id));
+      const target = document.getElementById(id);
+      if (target) target.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll("#sideNav button").forEach(b => {
+      b.addEventListener("click", () => goPage(b.dataset.page));
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const html = document.documentElement;
+      const isDark = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", isDark ? "light" : "dark");
+      document.getElementById("themeBtn").textContent = isDark ? "Ganti Mode Gelap" : "Ganti Mode Terang";
+    });
+
+    document.querySelectorAll("#cableTabs button").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#cableTabs button").forEach(x => x.classList.remove("active"));
+        document.querySelectorAll("#anatomi .panel").forEach(p => p.classList.remove("active"));
+        b.classList.add("active");
+        document.getElementById("cable-" + b.dataset.cable).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll("#stepTabs button").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#stepTabs button").forEach(x => x.classList.remove("active"));
+        document.querySelectorAll("#instalasi .panel").forEach(p => p.classList.remove("active"));
+        b.classList.add("active");
+        document.getElementById("step-" + b.dataset.step).classList.add("active");
+      });
+    });
+
+    function calcLoss() {
+      const batas = Number(document.getElementById("jenisKabel").value);
+      const len = Number(document.getElementById("pLen").value || 0);
+      const loss = Number(document.getElementById("pLoss").value || 0);
+      const total = (len / 100) * loss;
+      const ok = len <= batas;
+      const el = document.getElementById("lossOut");
+      el.className = "out-box show";
+      el.innerHTML =
+        `<span class="formula">Total Redaman = (${len} / 100) × ${loss} dB = ${total.toFixed(2)} dB</span>` +
+        `Batas acuan segmen: ${batas} m.<br>` +
+        `<span class="${ok ? "badge-ok" : "badge-bad"}">${ok ? "Layak (masuk batas segmen)" : "Melebihi batas — perlu repeater"}</span>`;
+    }
+
+    function calcFiber() {
+      const tx = Number(document.getElementById("txDbm").value || 0);
+      const km = Number(document.getElementById("fiberKm").value || 0);
+      const att = Number(document.getElementById("attKm").value || 0);
+      const misc = Number(document.getElementById("miscLoss").value || 0);
+      const totalLoss = km * att + misc;
+      const rx = tx - totalLoss;
+      const ok = rx >= -28;
+      const el = document.getElementById("fiberOut");
+      el.className = "out-box show";
+      el.innerHTML =
+        `<span class="formula">P_rx = ${tx} dBm − ((${km} × ${att}) + ${misc}) = ${rx.toFixed(2)} dBm</span>` +
+        `Total rugi lintasan: ${totalLoss.toFixed(2)} dB (acuan sensitivitas ≥ -28 dBm).<br>` +
+        `<span class="${ok ? "badge-ok" : "badge-bad"}">${ok ? "Layak (daya terima mencukupi)" : "Margin kurang — evaluasi daya/redaman"}</span>`;
+    }
+  </script>
+</body>
+</html>
