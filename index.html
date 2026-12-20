@@ -7,10 +7,7 @@
   <style>
     :root {
       --bg: #fff5f7;
-      --bg-grad:
-        radial-gradient(circle at 0% 0%, rgba(236, 72, 153, 0.10), transparent 45%),
-        radial-gradient(circle at 100% 100%, rgba(244, 114, 182, 0.10), transparent 45%),
-        linear-gradient(180deg, #ffffff 0%, #ffe4ec 100%);
+      --bg-grad: none;
       --grid-line: transparent;
       --sidebar: rgba(255, 255, 255, 0.88);
       --surface: rgba(255, 255, 255, 0.92);
@@ -23,16 +20,13 @@
       --primary-soft: rgba(219, 39, 119, 0.12);
       --accent: #ec4899;
       --accent-soft: rgba(236, 72, 153, 0.12);
-      --shadow: 0 10px 30px rgba(219, 39, 119, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      --shadow: none;
       --radius: 16px;
       --radius-sm: 10px;
     }
     html[data-theme="dark"] {
       --bg: #0a0a0a;
-      --bg-grad:
-        radial-gradient(circle at 0% 0%, rgba(220, 38, 38, 0.16), transparent 45%),
-        radial-gradient(circle at 100% 100%, rgba(185, 28, 28, 0.14), transparent 45%),
-        linear-gradient(180deg, #0a0a0a 0%, #140808 100%);
+      --bg-grad: none;
       --grid-line: transparent;
       --sidebar: rgba(15, 10, 10, 0.90);
       --surface: rgba(24, 16, 16, 0.88);
@@ -45,7 +39,7 @@
       --primary-soft: rgba(239, 68, 68, 0.18);
       --accent: #dc2626;
       --accent-soft: rgba(220, 38, 38, 0.18);
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      --shadow: none;
     }
     * { box-sizing: border-box; }
     body {
@@ -56,7 +50,7 @@
         linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
         var(--bg-grad);
       background-size: 32px 32px, 32px 32px, 100% 100%;
-      background-attachment: fixed;
+      
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
       line-height: 1.6;
@@ -108,7 +102,7 @@
     aside.sidebar {
       width: 250px; flex-shrink: 0;
       background: var(--sidebar);
-      backdrop-filter: blur(16px);
+      
       border-right: 1px solid var(--line);
       padding: 24px 16px;
       display: flex; flex-direction: column;
@@ -153,17 +147,12 @@
     /* ===== HEADINGS & HERO ===== */
     .hero-split {
       display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: center;
-      background: var(--surface); backdrop-filter: blur(14px);
+      background: var(--surface); 
       border: 1px solid var(--line); border-radius: var(--radius);
       padding: 32px; box-shadow: var(--shadow);
       margin-bottom: 24px; position: relative; overflow: hidden;
     }
-    .hero-split::before {
-      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
-      background: linear-gradient(90deg, var(--primary), var(--accent), var(--primary));
-      background-size: 200% 100%;
-      animation: shimmer 4s linear infinite;
-    }
+    
     .hero-split h2 { margin: 0 0 12px; font-size: 2.05rem; line-height: 1.18; letter-spacing: -0.03em; }
     .hero-split p { margin: 0 0 20px; color: var(--muted); }
     .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -203,7 +192,7 @@
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
     .card {
-      background: var(--surface); backdrop-filter: blur(12px);
+      background: var(--surface); 
       border: 1px solid var(--line); border-radius: var(--radius);
       padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px;
       transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
@@ -213,7 +202,7 @@
     .card p { margin: 0 0 8px; color: var(--muted); }
     .card p:last-child { margin-bottom: 0; }
     .stat-card {
-      background: var(--surface); backdrop-filter: blur(12px);
+      background: var(--surface); 
       border: 1px solid var(--line); border-radius: var(--radius);
       padding: 16px 18px; box-shadow: var(--shadow);
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
@@ -240,7 +229,7 @@
     .panel.active { display: block; animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
 
     .diagram-box {
-      background: var(--surface); backdrop-filter: blur(12px);
+      background: var(--surface); 
       border: 1px solid var(--line); border-radius: var(--radius);
       padding: 16px; box-shadow: var(--shadow);
       transition: transform 0.22s ease, border-color 0.22s ease;
@@ -281,7 +270,7 @@
 
     .step {
       display: flex; gap: 14px; align-items: flex-start;
-      background: var(--surface); backdrop-filter: blur(12px);
+      background: var(--surface); 
       border: 1px solid var(--line); border-radius: var(--radius);
       padding: 16px 18px; margin-bottom: 12px; box-shadow: var(--shadow);
       transition: transform 0.2s ease, border-color 0.2s ease;
@@ -324,7 +313,7 @@
     html[data-theme="dark"] .badge-bad { background: #7f1d1d; color: #fca5a5; }
 
     /* ===== TABLE ===== */
-    .table-wrap { overflow-x: auto; background: var(--surface); backdrop-filter: blur(12px); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .table-wrap { overflow-x: auto; background: var(--surface);  border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
     th { background: var(--surface-2); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
@@ -346,7 +335,7 @@
 
     /* ===== REF LIST ===== */
     .ref-item {
-      background: var(--surface); backdrop-filter: blur(12px);
+      background: var(--surface); 
       border: 1px solid var(--line); border-left: 4px solid var(--accent);
       border-radius: var(--radius); padding: 18px 20px; margin-bottom: 12px;
       box-shadow: var(--shadow); transition: transform 0.2s ease, border-left-color 0.2s ease;
@@ -369,7 +358,7 @@
 
 
     .quiz-q {
-      background: var(--surface); backdrop-filter: blur(12px);
+      background: var(--surface); 
       border: 1px solid var(--line); border-radius: var(--radius);
       padding: 20px; margin-bottom: 14px; box-shadow: var(--shadow);
     }
@@ -428,59 +417,62 @@
           </div>
           <div class="hero-visual anim-float">
             <div class="hero-visual-title">
-              <span>4 Jenis Media Transmisi</span>
+              <span>3 Jenis Media Transmisi</span>
               <span style="color:var(--primary);">Live Signal</span>
             </div>
-            <svg viewBox="0 0 320 205" xmlns="http://www.w3.org/2000/svg" aria-label="Perbandingan 4 Kabel Berjejer">
+            <svg viewBox="0 0 320 225" xmlns="http://www.w3.org/2000/svg" aria-label="Perbandingan 3 Jenis Media Kabel (Twisted Pair terbagi UTP & STP)">
+              <!-- Group Box 1: Twisted Pair (UTP & STP) -->
+              <rect x="4" y="4" width="312" height="106" rx="10" fill="rgba(219,39,119,0.06)" stroke="rgba(219,39,119,0.28)" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <text x="12" y="19" fill="var(--primary)" font-size="9.5" font-weight="800">1. TWISTED PAIR (Terbagi 2: UTP &amp; STP)</text>
               <!-- UTP -->
-              <g transform="translate(0, 8)">
-                <text x="8" y="21" fill="currentColor" font-size="11" font-weight="800" opacity="0.85">UTP</text>
-                <rect x="64" y="10" width="166" height="16" rx="8" fill="#475569"/>
-                <line x1="72" y1="18" x2="222" y2="18" stroke="#5eead4" stroke-width="2" class="anim-dash-fast" opacity="0.8"/>
-                <line x1="230" y1="14" x2="250" y2="12" stroke="#f97316" stroke-width="2.5"/>
-                <line x1="230" y1="18" x2="250" y2="18" stroke="#16a34a" stroke-width="2.5"/>
-                <line x1="230" y1="22" x2="250" y2="24" stroke="#2563eb" stroke-width="2.5"/>
-                <rect x="250" y="7" width="46" height="22" rx="4" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
-                <rect x="288" y="10" width="6" height="16" fill="#eab308"/>
-                <text x="64" y="39" fill="#64748b" font-size="9.5" font-weight="600">RJ-45 • ~100 m • Tanpa foil</text>
+              <g transform="translate(8, 22)">
+                <text x="6" y="21" fill="currentColor" font-size="10.5" font-weight="800" opacity="0.88">UTP</text>
+                <rect x="56" y="10" width="166" height="16" rx="8" fill="#475569"/>
+                <line x1="64" y1="18" x2="214" y2="18" stroke="#5eead4" stroke-width="2" class="anim-dash-fast" opacity="0.8"/>
+                <line x1="222" y1="14" x2="242" y2="12" stroke="#f97316" stroke-width="2.5"/>
+                <line x1="222" y1="18" x2="242" y2="18" stroke="#16a34a" stroke-width="2.5"/>
+                <line x1="222" y1="22" x2="242" y2="24" stroke="#2563eb" stroke-width="2.5"/>
+                <rect x="242" y="7" width="46" height="22" rx="4" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+                <rect x="280" y="10" width="6" height="16" fill="#eab308"/>
+                <text x="56" y="37" fill="#64748b" font-size="9" font-weight="600">RJ-45 • ~100 m • Tanpa foil (Unshielded)</text>
               </g>
               <!-- STP -->
-              <g transform="translate(0, 56)">
-                <text x="8" y="21" fill="currentColor" font-size="11" font-weight="800" opacity="0.85">STP</text>
-                <rect x="64" y="10" width="142" height="16" rx="8" fill="#0f172a"/>
-                <line x1="72" y1="18" x2="200" y2="18" stroke="#38bdf8" stroke-width="2" class="anim-dash-fast" opacity="0.8"/>
-                <rect x="206" y="12" width="44" height="12" fill="#94a3b8"/>
-                <rect x="250" y="7" width="46" height="22" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
-                <rect x="288" y="10" width="6" height="16" fill="#eab308"/>
-                <text x="64" y="39" fill="#64748b" font-size="9.5" font-weight="600">RJ-45 Shielded • Foil pelindung EMI</text>
+              <g transform="translate(8, 64)">
+                <text x="6" y="21" fill="currentColor" font-size="10.5" font-weight="800" opacity="0.88">STP</text>
+                <rect x="56" y="10" width="142" height="16" rx="8" fill="#0f172a"/>
+                <line x1="64" y1="18" x2="192" y2="18" stroke="#38bdf8" stroke-width="2" class="anim-dash-fast" opacity="0.8"/>
+                <rect x="198" y="12" width="44" height="12" fill="#94a3b8"/>
+                <rect x="242" y="7" width="46" height="22" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+                <rect x="280" y="10" width="6" height="16" fill="#eab308"/>
+                <text x="56" y="37" fill="#64748b" font-size="9" font-weight="600">RJ-45 Shielded • Foil pelindung EMI</text>
               </g>
-              <!-- Coaxial -->
-              <g transform="translate(0, 104)">
-                <text x="8" y="21" fill="currentColor" font-size="11" font-weight="800" opacity="0.85">Coax</text>
-                <rect x="64" y="9" width="138" height="18" rx="4" fill="#1e293b"/>
-                <line x1="72" y1="18" x2="196" y2="18" stroke="#fbbf24" stroke-width="2.2" class="anim-dash-fast" opacity="0.9"/>
-                <rect x="202" y="12" width="26" height="12" fill="#94a3b8"/>
-                <rect x="228" y="14" width="22" height="8" fill="#f1f5f9" stroke="#cbd5e1"/>
-                <rect x="250" y="8" width="44" height="20" rx="3" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
-                <line x1="294" y1="18" x2="306" y2="18" stroke="#d97706" stroke-width="3.5"/>
-                <text x="64" y="39" fill="#64748b" font-size="9.5" font-weight="600">BNC • 300–500 m • Inti tembaga</text>
+              <!-- 2. Coaxial -->
+              <g transform="translate(8, 120)">
+                <text x="4" y="11" fill="var(--primary)" font-size="9.5" font-weight="800">2. COAXIAL</text>
+                <rect x="56" y="16" width="138" height="18" rx="4" fill="#1e293b"/>
+                <line x1="64" y1="25" x2="188" y2="25" stroke="#fbbf24" stroke-width="2.2" class="anim-dash-fast" opacity="0.9"/>
+                <rect x="194" y="19" width="26" height="12" fill="#94a3b8"/>
+                <rect x="220" y="21" width="22" height="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+                <rect x="242" y="15" width="44" height="20" rx="3" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+                <line x1="286" y1="25" x2="298" y2="25" stroke="#d97706" stroke-width="3.5"/>
+                <text x="56" y="45" fill="#64748b" font-size="9" font-weight="600">BNC / F-Type • 300–500 m • Inti tembaga</text>
               </g>
-              <!-- Fiber -->
-              <g transform="translate(0, 152)">
-                <text x="8" y="21" fill="currentColor" font-size="11" font-weight="800" opacity="0.85">Fiber</text>
-                <rect x="64" y="11" width="166" height="14" rx="7" fill="#eab308"/>
-                <line x1="70" y1="18" x2="224" y2="18" stroke="#ffffff" stroke-width="2.2" class="anim-dash-fast" opacity="0.95"/>
-                <rect x="230" y="14" width="20" height="8" fill="#e2e8f0"/>
-                <rect x="250" y="9" width="42" height="18" rx="3" fill="#0284c7"/>
-                <rect x="292" y="14" width="12" height="8" rx="1.5" fill="#f8fafc" stroke="#94a3b8"/>
-                <text x="64" y="39" fill="#64748b" font-size="9.5" font-weight="600">SC/LC/ST • Puluhan km • Pulsa cahaya</text>
+              <!-- 3. Fiber -->
+              <g transform="translate(8, 172)">
+                <text x="4" y="11" fill="var(--primary)" font-size="9.5" font-weight="800">3. FIBER OPTIK</text>
+                <rect x="56" y="18" width="166" height="14" rx="7" fill="#eab308"/>
+                <line x1="62" y1="25" x2="216" y2="25" stroke="#ffffff" stroke-width="2.2" class="anim-dash-fast" opacity="0.95"/>
+                <rect x="222" y="21" width="20" height="8" fill="#e2e8f0"/>
+                <rect x="242" y="16" width="42" height="18" rx="3" fill="#0284c7"/>
+                <rect x="284" y="21" width="12" height="8" rx="1.5" fill="#f8fafc" stroke="#94a3b8"/>
+                <text x="56" y="44" fill="#64748b" font-size="9" font-weight="600">SC/LC/ST • Puluhan km • Pulsa cahaya</text>
               </g>
             </svg>
           </div>
         </div>
 
         <div class="grid-4">
-          <div class="stat-card"><div class="lbl">Media Utama</div><div class="val">4 Jenis</div></div>
+          <div class="stat-card"><div class="lbl">Media Utama</div><div class="val">3 Jenis</div></div>
           <div class="stat-card"><div class="lbl">Jarak UTP</div><div class="val">~100 m</div></div>
           <div class="stat-card"><div class="lbl">Jarak Coaxial</div><div class="val">300–500 m</div></div>
           <div class="stat-card"><div class="lbl">Fiber Optik</div><div class="val">Gbps–Tbps</div></div>
@@ -491,7 +483,7 @@
           <p>Media transmisi kabel (<em>guided transmission media</em>) merupakan jalur fisik yang menghantarkan sinyal data antarperangkat jaringan—baik melalui pulsa listrik pada penghantar tembaga maupun pulsa cahaya pada serat kaca. Pemilihan jenis kabel menentukan jangkauan segmen, laju transfer data, ketahanan terhadap interferensi elektromagnetik (EMI), serta kebutuhan pengamanan fisik infrastruktur jaringan.</p>
           <p style="margin-top:10px; font-weight:700; color:var(--text);">Cakupan Pembelajaran Modul:</p>
           <ul class="clean">
-            <li><strong>Jenis &amp; Anatomi Kabel:</strong> Struktur fisik, fungsi lapisan pelindung, konektor, serta kelebihan dan keterbatasan UTP, STP, Coaxial, dan Fiber Optik.</li>
+            <li><strong>Jenis &amp; Anatomi Kabel:</strong> Struktur fisik, fungsi lapisan pelindung, konektor, serta kelebihan dan keterbatasan 3 jenis media utama: Twisted Pair (UTP &amp; STP), Coaxial, dan Fiber Optik.</li>
             <li><strong>Prosedur Instalasi:</strong> Standar pengkabelan T568B untuk RJ-45, terminasi konektor BNC pada kabel Coaxial, hingga penyambungan (<em>splicing</em>) dan pengujian serat optik.</li>
             <li><strong>Simulasi &amp; Parameter Teknis:</strong> Perhitungan redaman sinyal kabel tembaga, analisis <em>link budget</em> serat optik, serta pemahaman satuan pengukuran jaringan.</li>
             <li><strong>Pustaka &amp; Jurnal Ilmiah:</strong> Rujukan buku ajar jaringan komputer dan studi empiris perbandingan performa media kabel.</li>
@@ -505,13 +497,19 @@
         <p class="sec-sub">Pilih tab di bawah untuk membandingkan tampak luar, penampang dalam (cutaway), serta animasi perambatan sinyal tiap kabel.</p>
 
         <div class="tabs" id="cableTabs">
-          <button class="active" data-cable="utp">Twisted Pair (UTP)</button>
-          <button data-cable="stp">Twisted Pair (STP)</button>
-          <button data-cable="coax">Coaxial</button>
-          <button data-cable="fiber">Fiber Optik</button>
+          <button class="active" data-cable="tp">1. Twisted Pair (UTP &amp; STP)</button>
+          <button data-cable="coax">2. Coaxial</button>
+          <button data-cable="fiber">3. Fiber Optik</button>
         </div>
 
-        <div id="cable-utp" class="panel active">
+        <div id="cable-tp" class="panel active">
+          <div class="card" style="margin-bottom:16px; border-left:4px solid var(--primary);">
+            <h3>Twisted Pair (Terbagi 2: UTP &amp; STP)</h3>
+            <p>Twisted Pair adalah <strong>1 jenis media utama</strong> berupa pasangan kawat tembaga terpilin (4 pasang / 8 kawat). Secara fisik dibagi menjadi dua varian berdasarkan ada tidaknya pelindung foil/anyaman logam: <strong>UTP</strong> (tanpa pelindung tambahan) dan <strong>STP</strong> (berpelindung foil/shield untuk area ber-EMI tinggi).</p>
+          </div>
+
+          <h3 style="margin:18px 0 10px; font-size:1.15rem; color:var(--primary);">A. UTP (Unshielded Twisted Pair)</h3>
+          
           <div class="grid-2" style="margin-bottom:16px;">
             <div class="diagram-box">
               <h4>Tampak Luar (UTP + RJ-45)</h4>
@@ -545,6 +543,14 @@
                 <text x="232" y="112" fill="#475569" font-size="14">Tanpa Pelindung Foil</text>
               </svg>
             </div>
+          </div>
+          <div class="card">
+            <h3>Fungsi Tiap Lapisan UTP</h3>
+            <ul class="clean">
+              <li><strong>Jaket Luar PVC:</strong> Melindungi seluruh kabel dari gesekan, debu, kelembapan, dan tarikan ringan saat instalasi.</li>
+              <li><strong>Isolasi Warna (PE/PVC):</strong> Memisahkan tiap kawat tembaga agar tidak hubung singkat dan memudahkan identifikasi urutan warna T568A/T568B.</li>
+              <li><strong>4 Pasang Tembaga Terpilin:</strong> Menghantarkan pulsa listrik data; pilinan (<em>twist</em>) membantu membatalkan interferensi antar pasangan (<em>crosstalk</em>).</li>
+            </ul>
           </div>
           <div class="card">
             <h3>UTP (Unshielded Twisted Pair)</h3>
@@ -639,8 +645,12 @@
               <li><strong>Cat 6A:</strong> 10 Gbps penuh 100 m, 500 MHz.</li>
               <li><strong>Cat 7 / Cat 8:</strong> 10–40 Gbps (Cat 8 maks. 30 m), khusus <em>data center</em>.</li>
             </ul>
-          </div></div></div>
-        <div id="cable-stp" class="panel">
+          </div></div>
+
+          <hr style="border:none; border-top:1px dashed var(--line); margin:28px 0 22px;" />
+
+          <h3 style="margin:0 0 10px; font-size:1.15rem; color:var(--primary);">B. STP (Shielded Twisted Pair)</h3>
+          
           <div class="grid-2" style="margin-bottom:16px;">
             <div class="diagram-box">
               <h4>Tampak Luar (STP + Foil)</h4>
@@ -673,6 +683,15 @@
                 <text x="232" y="112" fill="#0f172a" font-size="14" font-weight="700">4 Pasang Tembaga Terpilin</text>
               </svg>
             </div>
+          </div>
+          <div class="card">
+            <h3>Fungsi Tiap Lapisan STP</h3>
+            <ul class="clean">
+              <li><strong>Jaket Luar:</strong> Pelindung mekanis utama dari abrasi, cuaca, dan tekukan saat penarikan kabel.</li>
+              <li><strong>Aluminium Foil / Anyaman Shield:</strong> Meredam gangguan gelombang elektromagnetik (EMI/RFI) dari luar serta mencegah kebocoran sinyal.</li>
+              <li><strong>Isolasi Tiap Kawat:</strong> Mencegah kontak antar penghantar tembaga dan memberi kode warna pasangan kabel.</li>
+              <li><strong>4 Pasang Tembaga Terpilin:</strong> Jalur utama pengiriman pulsa listrik diferensial berkecepatan tinggi.</li>
+            </ul>
           </div>
           <div class="card">
             <h3>STP (Shielded Twisted Pair)</h3>
@@ -725,7 +744,8 @@
           </div>
         
           <div class="mini-glossary" style="margin-top:12px;"><strong>Glosarium Singkat:</strong> <em>STP</em> = kabel terpilin berlapis pelindung logam; <em>Grounding</em> = pentanahan ke bumi; <em>Patch Panel</em> = panel terminal kabel; <em>PLC</em> = komputer pengontrol mesin industri; <em>EMI / Noise</em> = gangguan gelombang elektromagnetik.</div>
-        </div></div>
+        </div>
+        </div>
         <div id="cable-coax" class="panel">
           <div class="grid-2" style="margin-bottom:16px;">
             <div class="diagram-box">
@@ -758,6 +778,15 @@
                 <text x="232" y="120" fill="#0f172a" font-size="14" font-weight="700">Konduktor Tembaga Pusat</text>
               </svg>
             </div>
+          </div>
+          <div class="card">
+            <h3>Fungsi Tiap Lapisan Coaxial</h3>
+            <ul class="clean">
+              <li><strong>Jaket Luar:</strong> Melindungi kabel dari air, panas, dan tekanan fisik (termasuk saat ditanam di bawah tanah).</li>
+              <li><strong>Anyaman Logam (Shield):</strong> Menghalangi interferensi elektromagnetik dari luar sekaligus berfungsi sebagai jalur balik (ground/referensi).</li>
+              <li><strong>Isolator Dielektrik:</strong> Menjaga jarak tetap antara inti tembaga dan shield agar impedansi stabil (50 Ω / 75 Ω) dan tidak hubung singkat.</li>
+              <li><strong>Konduktor Tembaga Pusat:</strong> Inti penghantar utama untuk sinyal listrik atau frekuensi radio (RF).</li>
+            </ul>
           </div>
           <div class="card">
             <h3>Kabel Coaxial</h3>
@@ -943,6 +972,15 @@
             </svg>
           </div>
           <div class="card">
+            <h3>Fungsi Tiap Lapisan Fiber Optik</h3>
+            <ul class="clean">
+              <li><strong>Outer Jacket:</strong> Pelindung terluar yang menahan abrasi, kelembapan, dan paparan lingkungan luar.</li>
+              <li><strong>Strength Member (Aramid/Kevlar) &amp; Buffer:</strong> Menahan gaya tarik mekanis saat instalasi serta meredam benturan agar serat kaca tidak putus.</li>
+              <li><strong>Cladding:</strong> Lapisan kaca berindeks bias lebih rendah untuk memantulkan cahaya kembali ke inti (prinsip <em>Total Internal Reflection</em>).</li>
+              <li><strong>Core (Inti):</strong> Jalur utama berbahan kaca/plastik sangat halus tempat pulsa cahaya merambat.</li>
+            </ul>
+          </div>
+          <div class="card">
             <h3>Fiber Optik (Serat Optik)</h3>
             <p>Memanfaatkan pembiasan cahaya (<em>Total Internal Reflection</em>) melalui serat kaca atau plastik halus untuk menyalurkan data berkecepatan tinggi.</p>
             <div class="spec-row">
@@ -1058,15 +1096,26 @@
         <p class="sec-sub">Urutan kerja pemasangan untuk masing-masing jenis kabel.</p>
 
         <div class="tabs" id="stepTabs">
-          <button class="active" data-step="utp">UTP/STP (RJ-45)</button>
-          <button data-step="coax">Coaxial (BNC)</button>
-          <button data-step="fiber">Fiber Optik</button>
+          <button class="active" data-step="utp">1. Twisted Pair (UTP &amp; STP)</button>
+          <button data-step="coax">2. Coaxial (BNC)</button>
+          <button data-step="fiber">3. Fiber Optik</button>
         </div>
 
         <div id="step-utp" class="panel active">
           <div class="card">
-            <h3>Urutan Warna Standar T568B</h3>
-            <p style="font-size:0.86rem;color:var(--muted);margin-bottom:8px;"><strong>Rincian Pasangan Pin T568B:</strong> Pin 1–2 (Putih-Oranye &amp; Oranye), Pin 3 &amp; 6 (Putih-Hijau &amp; Hijau), Pin 4–5 (Biru &amp; Putih-Biru), Pin 7–8 (Putih-Cokelat &amp; Cokelat).</p>
+            <h3>Urutan Warna Standar T568A &amp; T568B</h3>
+            <p style="font-size:0.86rem;color:var(--muted);margin-bottom:8px;"><strong>Rincian Pasangan Pin T568A:</strong> Pin 1–2 (Putih-Hijau &amp; Hijau), Pin 3 &amp; 6 (Putih-Oranye &amp; Oranye), Pin 4–5 (Biru &amp; Putih-Biru), Pin 7–8 (Putih-Cokelat &amp; Cokelat).</p>
+            <div class="wiring-strip">
+              <div class="wire"><div class="swatch w-wg"></div>1. P-Hijau</div>
+              <div class="wire"><div class="swatch w-g"></div>2. Hijau</div>
+              <div class="wire"><div class="swatch w-wo"></div>3. P-Oranye</div>
+              <div class="wire"><div class="swatch w-b"></div>4. Biru</div>
+              <div class="wire"><div class="swatch w-wb"></div>5. P-Biru</div>
+              <div class="wire"><div class="swatch w-o"></div>6. Oranye</div>
+              <div class="wire"><div class="swatch w-wbr"></div>7. P-Cokelat</div>
+              <div class="wire"><div class="swatch w-br"></div>8. Cokelat</div>
+            </div>
+            <p style="font-size:0.86rem;color:var(--muted);margin:14px 0 8px;"><strong>Rincian Pasangan Pin T568B:</strong> Pin 1–2 (Putih-Oranye &amp; Oranye), Pin 3 &amp; 6 (Putih-Hijau &amp; Hijau), Pin 4–5 (Biru &amp; Putih-Biru), Pin 7–8 (Putih-Cokelat &amp; Cokelat).</p>
             <div class="wiring-strip">
               <div class="wire"><div class="swatch w-wo"></div>1. P-Oranye</div>
               <div class="wire"><div class="swatch w-o"></div>2. Oranye</div>
@@ -1076,6 +1125,12 @@
               <div class="wire"><div class="swatch w-g"></div>6. Hijau</div>
               <div class="wire"><div class="swatch w-wbr"></div>7. P-Cokelat</div>
               <div class="wire"><div class="swatch w-br"></div>8. Cokelat</div>
+            </div>
+            <div class="mini-glossary" style="margin-top:12px;">
+              <strong>Kapan pakai T568A vs T568B?</strong><br>
+              • <strong>Kalau pakai T568A di kedua ujung (Straight-Through):</strong> umum untuk instalasi jaringan terstruktur/komersial sesuai standar federal/ANSI/TIA di beberapa wilayah, atau menyamakan dengan <em>patch panel</em>/<em>jack</em> yang sudah memakai T568A.<br>
+              • <strong>Kalau pakai T568B di kedua ujung (Straight-Through):</strong> paling umum dipakai untuk kabel LAN standar sehari-hari (PC/Laptop ke Switch/Router, Switch ke Access Point) karena mayoritas perangkat dan teknisi di lapangan memakai pola ini.<br>
+              • <strong>Kombinasi A di satu ujung &amp; B di ujung lain (Crossover):</strong> dipakai untuk menghubungkan dua perangkat sejenis secara langsung (misalnya Switch ↔ Switch atau PC ↔ PC) pada standar lama; di perangkat modern kebanyakan sudah didukung <em>Auto-MDI/MDI-X</em>.
             </div>
           </div>
           <div class="step"><div class="step-num">1</div><div><h4>Siapkan Alat</h4><p>Tang crimping, cable stripper, konektor RJ-45, dan LAN tester.</p></div></div>
@@ -1101,7 +1156,19 @@
       <!-- ===== SIMULASI & SATUAN ===== -->
       <section id="simulasi" class="page">
         <h2 class="sec-title">Simulasi &amp; Satuan</h2>
-        <p class="sec-sub">Hitung estimasi redaman kabel tembaga, link budget serat optik, dan pelajari arti satuan.</p>
+        <p class="sec-sub">Pelajari rumus dasarnya terlebih dahulu, uji dengan kalkulator, lihat contoh perhitungan, lalu cek arti satuan di glosarium.</p>
+
+        <div class="card" style="margin-bottom:22px;">
+          <h3>Rumus Dasar &amp; Rentang Layak</h3>
+          <ul class="clean">
+            <li><strong>Total Redaman Kabel Tembaga:</strong> <code>Total Redaman = (Panjang / 100) × Redaman per 100 m</code><br>
+              <strong>Rentang layak:</strong> Twisted Pair (UTP &amp; STP) sekitar <code>0–100 m</code> per segmen; Coaxial sekitar <code>300–500 m</code> per segmen.<br>
+              <strong>Kenapa layak:</strong> panjang masih di dalam batas segmen sehingga redaman kumulatif belum merusak sinyal. Melewati batas membuat redaman makin besar dan memicu <em>attenuation/crosstalk</em> (<em>link drop</em>), sehingga perlu <em>repeater</em> atau ganti media.</li>
+            <li><strong>Link Budget Serat Optik (Daya Terima):</strong> <code>P_rx = P_tx − Total Rugi</code>, di mana <code>Total Rugi = (Panjang km × Redaman dB/km) + Rugi Konektor/Splice</code>.<br>
+              <strong>Rentang layak:</strong> <code>P_rx ≥ -28 dBm</code>.<br>
+              <strong>Kenapa layak:</strong> daya cahaya yang sampai di penerima masih di atas ambang sensitivitas (ada margin dB). Jika total rugi terlalu besar dibanding <code>P_tx</code>, <code>P_rx &lt; -28 dBm</code> dan penerima gagal mendeteksi pulsa cahaya.</li>
+          </ul>
+        </div>
 
         <div class="grid-2" style="margin-bottom:22px;">
           <div class="card">
@@ -1109,7 +1176,7 @@
             <div class="field">
               <label for="jenisKabel">Jenis Kabel</label>
               <select id="jenisKabel">
-                <option value="100">UTP / STP (batas acuan ~100 m)</option>
+                <option value="100">Twisted Pair — UTP &amp; STP (batas acuan ~100 m)</option>
                 <option value="500">Coaxial (batas acuan ~300–500 m)</option>
               </select>
             </div>
@@ -1130,6 +1197,21 @@
           </div>
         </div>
 
+        <div class="card" style="margin-bottom:22px;">
+          <h3>Contoh Soal &amp; Cara Perhitungan</h3>
+          <ul class="clean">
+            <li><strong>Contoh Redaman Kabel Tembaga:</strong> Panjang 80 m dengan redaman 20 dB/100 m.<br>
+              <strong>Cara hitung:</strong> (1) Bagi panjang segmen dengan 100, (2) kalikan dengan redaman per 100 m.<br>
+              → <code>(80 / 100) × 20 = 16 dB</code>.</li>
+            <li><strong>Contoh 1 Link Budget Serat Optik:</strong> <code>P_tx = 2 dBm</code>, total rugi <code>14 dB</code>.<br>
+              <strong>Cara hitung:</strong> Kurangkan total rugi dari daya kirim <code>P_tx</code>.<br>
+              → <code>P_rx = 2 − 14 = -12 dBm</code> (layak karena ≥ -28 dBm).</li>
+            <li><strong>Contoh 2 Link Budget Serat Optik:</strong> <code>P_tx = 0 dBm</code>, panjang <code>10 km</code>, redaman serat <code>0,4 dB/km</code>, rugi konektor <code>3 dB</code>.<br>
+              <strong>Cara hitung:</strong> (1) Hitung rugi serat (<code>km × dB/km</code>), (2) jumlahkan rugi konektor/splice, (3) kurangkan dari <code>P_tx</code>.<br>
+              → rugi serat <code>4 dB</code> + konektor <code>3 dB</code> = <code>7 dB</code> → <code>P_rx = 0 − 7 = -7 dBm</code> (layak karena ≥ -28 dBm).</li>
+          </ul>
+        </div>
+
         <h3 style="margin:0 0 12px;">Glosarium &amp; Penjelasan Semua Satuan</h3>
         <div class="table-wrap">
           <table>
@@ -1146,82 +1228,99 @@
             </tbody>
           </table>
         </div>
-
-        <div class="card" style="margin-top:20px;">
-          <h3>Rumus &amp; Contoh Perhitungan</h3>
-          <ul class="clean">
-            <li><strong>Total Redaman Kabel Tembaga:</strong> <code>Total Redaman = (Panjang / 100) × Redaman per 100 m</code><br>
-              <strong>Cara hitung:</strong> (1) Bagi panjang segmen dengan 100, (2) kalikan dengan redaman per 100 m.<br>
-              Contoh: Panjang 80 m dengan redaman 20 dB/100 m → <code>(80 / 100) × 20 = 16 dB</code>.</li>
-            <li><strong>Rentang Layak &amp; Alasan Kabel Tembaga:</strong> UTP/STP sekitar <code>0–100 m</code> per segmen; Coaxial sekitar <code>300–500 m</code> per segmen.<br>
-              <strong>Kenapa layak:</strong> panjang masih di dalam batas segmen sehingga redaman kumulatif belum merusak sinyal.<br>
-              <strong>Kenapa bisa tidak layak:</strong> melewati batas panjang membuat redaman makin besar dan memicu <em>attenuation/crosstalk</em> (<em>link drop</em>), sehingga perlu <em>repeater</em> atau ganti media.</li>
-            <li><strong>Link Budget Serat Optik (Daya Terima):</strong> <code>P_rx = P_tx − Total Rugi</code>, di mana <code>Total Rugi = (Panjang km × Redaman dB/km) + Rugi Konektor/Splice</code>.<br>
-              <strong>Cara hitung:</strong> (1) Hitung rugi serat (<code>km × dB/km</code>), (2) jumlahkan rugi konektor/splice, (3) kurangkan dari <code>P_tx</code>.<br>
-              <strong>Rentang layak:</strong> <code>P_rx ≥ -28 dBm</code>.<br>
-              <strong>Kenapa layak:</strong> daya cahaya yang sampai di penerima masih di atas ambang sensitivitas (ada margin dB).<br>
-              <strong>Kenapa bisa tidak layak:</strong> total rugi lintasan terlalu besar dibanding <code>P_tx</code> (atau jarak terlalu jauh / banyak <em>splice</em>), sehingga <code>P_rx &lt; -28 dBm</code> dan penerima gagal mendeteksi pulsa cahaya.<br>
-              Contoh 1: <code>P_tx = 2 dBm</code>, total rugi <code>14 dB</code> → <code>P_rx = 2 − 14 = -12 dBm</code> (layak karena ≥ -28 dBm).<br>
-              Contoh 2: <code>P_tx = 0 dBm</code>, panjang <code>10 km</code>, redaman serat <code>0,4 dB/km</code>, rugi konektor <code>3 dB</code> → rugi serat <code>4 dB</code> + konektor <code>3 dB</code> = <code>7 dB</code> → <code>P_rx = 0 − 7 = -7 dBm</code>.</li>
-          </ul>
-        </div>
       </section>
 
       <!-- ===== PUSTAKA & JURNAL ===== -->
       <section id="pustaka" class="page">
         <h2 class="sec-title">Pustaka &amp; Jurnal Open-Access</h2>
-        <p class="sec-sub">Daftar buku ajar dan jurnal ilmiah beserta lokasi bab/bagian acuannya.</p>
+        <p class="sec-sub">Daftar buku ajar terbuka (open textbook), standar teknis, dan jurnal ilmiah yang mencakup seluruh materi di website ini: UTP/STP, Coaxial, Fiber Optik (FTTH, link budget, SMF vs MMF), hingga perbandingan tembaga vs optik.</p>
 
-        <h3 style="margin:0 0 12px; font-size:1.05rem;">A. Buku Ajar &amp; E-Book (Open Textbook)</h3>
+        <h3 style="margin:0 0 12px; font-size:1.05rem;">A. Buku Ajar &amp; E-Book Open-Access</h3>
 
         <div class="ref-item">
           <h4>1. Peter L. Dordal — An Introduction to Computer Networks (2nd Edition)</h4>
-          <p class="meta">Lokasi acuan: <strong>Bab 3 (Physical Layer &amp; Transmission Media)</strong> dan <strong>Bab 6 (Ethernet)</strong>.</p>
-          <p class="meta">Buku ajar jaringan komputer dari Loyola University Chicago (lisensi Creative Commons). Membahas lapisan fisik, media transmisi kabel tembaga &amp; serat optik, Ethernet, serta parameter saluran.</p>
+          <p class="meta">Lokasi acuan: <strong>Bab Physical Layer, Media Transmisi &amp; Ethernet</strong> (lisensi Creative Commons).</p>
+          <p class="meta">Buku ajar jaringan komputer dari Loyola University Chicago; dilengkapi versi PDF dan bacaan daring dengan navigasi bab.</p>
           <div class="btn-row" style="margin-top:8px;">
-            <a href="https://intronetworks.cs.luc.edu/" target="_blank" rel="noopener">Baca Online →</a>
+            <a href="https://intronetworks.cs.luc.edu/" target="_blank" rel="noopener">Portal E-Book →</a>
             <a href="https://intronetworks.cs.luc.edu/1/ComputerNetworks.pdf" target="_blank" rel="noopener">Unduh PDF →</a>
+            <a href="https://open.umn.edu/opentextbooks/textbooks/an-introduction-to-computer-networks" target="_blank" rel="noopener">Open Textbook Library →</a>
           </div>
         </div>
 
         <div class="ref-item">
-          <h4>2. Olivier Bonaventure — Computer Networking: Principles, Protocols and Practice (3rd Ed.)</h4>
-          <p class="meta">Lokasi acuan: <strong>Bagian Physical Layer</strong> (<em>Guided Transmission Media</em> &amp; <em>Link Layer/Ethernet</em>).</p>
-          <p class="meta">Buku ajar open-source (CC BY 4.0) dari UCLouvain. Mengupas karakteristik media transmisi fisik, redaman sinyal, serta standar kabel jaringan.</p>
+          <h4>2. Olivier Bonaventure — Computer Networking: Principles, Protocols and Practice</h4>
+          <p class="meta">Lokasi acuan: <strong>Bagian Physical Layer</strong> (<em>Guided Transmission Media</em>: twisted pair, coaxial, optical fiber).</p>
+          <p class="meta">E-book terbuka (CC BY) dari UCLouvain; tersedia arsip PDF repositori dan edisi arsip di Internet Archive.</p>
           <div class="btn-row" style="margin-top:8px;">
-            <a href="https://beta.computer-networking.info/" target="_blank" rel="noopener">Baca Online →</a>
-            <a href="https://oer.uclouvain.be/jspui/handle/20.500.12279/37" target="_blank" rel="noopener">Repositori &amp; PDF →</a>
+            <a href="https://oer.uclouvain.be/jspui/bitstream/123456789/37/1/cnp3bis.pdf" target="_blank" rel="noopener">PDF Repositori OER →</a>
+            <a href="https://archive.org/details/ComputerNetworkingP3" target="_blank" rel="noopener">Internet Archive →</a>
           </div>
         </div>
 
         <div class="ref-item">
-          <h4>3. Behrouz A. Forouzan (2013) — Data Communications and Networking (5th Ed.)</h4>
-          <p class="meta">Lokasi acuan: <strong>Bab 7 (Transmission Media)</strong> — subbab <em>Guided Media</em> (Twisted-Pair, Coaxial, Fiber-Optic).</p>
-          <p class="meta">Referensi klasik untuk media transmisi kabel; tersedia untuk dipinjam melalui akun mahasiswa di Internet Archive.</p>
-          <a href="https://archive.org/details/datacommunicatio0000foro_i8a0_5ed" target="_blank" rel="noopener">Buka di Internet Archive →</a>
+          <h4>3. Oliver Hahm — Computer Networks: Physical Layer - Technologies (WS 24/25)</h4>
+          <p class="meta">Lokasi acuan: <strong>Guided Transmission Media</strong> (struktur coaxial, twisted pair, RJ-45/8P8C, BNC, dan fiber).</p>
+          <p class="meta">Materi kuliah terbuka dalam format PDF yang ringkas untuk mengulas ulang istilah lapisan fisik dan konektor.</p>
+          <div class="btn-row" style="margin-top:8px;">
+            <a href="https://teaching.dahahm.de/assets/compnet-ws24-04.pdf" target="_blank" rel="noopener">Unduh PDF Kuliah →</a>
+          </div>
         </div>
 
-        <h3 style="margin:22px 0 12px; font-size:1.05rem;">B. Jurnal Ilmiah Open-Access (Full-Text PDF)</h3>
+        <h3 style="margin:22px 0 12px; font-size:1.05rem;">B. Jurnal &amp; Standar Teknis Open-Access</h3>
 
         <div class="ref-item">
-          <h4>1. Twisted Pair — Nature Communications (2022, Open Access)</h4>
-          <p class="meta">Lokasi acuan: <strong>Bagian Results &amp; Methods</strong> — DOI: <code>10.1038/s41467-022-29631-8</code>.</p>
-          <p class="meta">Ergin Dinc dkk. — <em>Investigating the upper bound of high-frequency electromagnetic waves on unshielded twisted copper pairs</em>.</p>
-          <a href="https://www.nature.com/articles/s41467-022-29631-8" target="_blank" rel="noopener">Baca Artikel &amp; PDF di Nature →</a>
-        </div>
-
-        <div class="ref-item">
-          <h4>2. Coaxial vs Twisted Pair — Int. J. Electronic Devices and Networking (2026, Open Access)</h4>
-          <p class="meta">Lokasi acuan: <strong>Bagian Attenuation Analysis &amp; Tabel Perbandingan</strong>.</p>
-          <p class="meta"><em>Comparative analysis of signal attenuation in coaxial vs twisted pair cables for IoT sensor networks</em> — membandingkan koefisien redaman (dB/100 m) kabel RG-58 dan Cat 6 pada rentang 10 MHz–1 GHz.</p>
-          <a href="https://www.electronicnetjournal.com/article/92/7-1-2-215.pdf" target="_blank" rel="noopener">Unduh PDF →</a>
+          <h4>1. Comparative Analysis of Signal Attenuation in Coaxial vs Twisted Pair Cables (2026)</h4>
+          <p class="meta">Cakupan materi: <strong>UTP/STP &amp; Coaxial</strong> — <em>Int. J. Electronic Devices and Networking</em>, Vol. 7(1), hlm. 01–07 (Open Access).</p>
+          <p class="meta">Membandingkan koefisien redaman (dB/100 m) kabel coaxial dan twisted pair pada rentang frekuensi hingga 1 GHz serta pengaruh suhu.</p>
+          <div class="btn-row" style="margin-top:8px;">
+            <a href="https://www.electronicnetjournal.com/article/92/7-1-2-215.pdf" target="_blank" rel="noopener">Unduh PDF Jurnal →</a>
+          </div>
         </div>
 
         <div class="ref-item">
-          <h4>3. Fiber Optik vs Tembaga — MATEC Web of Conferences (2019, Open Access)</h4>
-          <p class="meta">Lokasi acuan: <strong>Artikel 05022</strong> (<em>Experimental Setup &amp; Results</em>) — DOI: <code>10.1051/matecconf/201928005022</code>.</p>
-          <p class="meta">Husnul Khatimi dkk. — <em>Performance Comparison Between Copper Cables and Fiber Optic in Data Transfer on Banjarmasin Weather Temperature Conditions</em>.</p>
-          <a href="https://www.matec-conferences.org/articles/matecconf/pdf/2019/29/matecconf_icsbe2019_05022.pdf" target="_blank" rel="noopener">Unduh PDF →</a>
+          <h4>2. Power Link Budget Analysis to Run Optic Fiber Cables (ASRJETS)</h4>
+          <p class="meta">Cakupan materi: <strong>Fiber Optik &amp; Kalkulator Link Budget</strong> (Open Access).</p>
+          <p class="meta">Membahas perhitungan <em>optical power link budget</em>, redaman <em>single-mode</em>, <em>macrobending/microbending</em>, serta <em>system margin</em> dalam satuan dB.</p>
+          <div class="btn-row" style="margin-top:8px;">
+            <a href="https://asrjetsjournal.org/American_Scientific_Journal/article/download/6495/2303/19733" target="_blank" rel="noopener">Unduh PDF Jurnal →</a>
+          </div>
+        </div>
+
+        <div class="ref-item">
+          <h4>3. Analysis of Signal Attenuation in the Indosat Fiber to the Home (FTTH)</h4>
+          <p class="meta">Cakupan materi: <strong>FTTH (OLT ↔ ONT) &amp; Redaman Optik</strong> (Open Access).</p>
+          <p class="meta">Studi kasus nyata analisis redaman dan <em>link budget</em> pada jaringan akses optik dari OLT hingga FAT/ONT.</p>
+          <div class="btn-row" style="margin-top:8px;">
+            <a href="https://jowim.org/index.php/jowim/article/download/145/35" target="_blank" rel="noopener">Unduh PDF Jurnal →</a>
+          </div>
+        </div>
+
+        <div class="ref-item">
+          <h4>4. Performance Comparison Between Copper Cables and Fiber Optic in Data Transfer (MATEC 2019)</h4>
+          <p class="meta">Cakupan materi: <strong>Perbandingan Tembaga vs Fiber Optik</strong> — <em>MATEC Web of Conferences</em>, Vol. 280, 05022 (CC BY 4.0).</p>
+          <p class="meta">Studi empiris Husnul Khatimi dkk. yang membandingkan performa transfer data kabel tembaga dan serat optik pada kondisi suhu Banjarmasin.</p>
+          <div class="btn-row" style="margin-top:8px;">
+            <a href="https://www.matec-conferences.org/articles/matecconf/abs/2019/29/matecconf_icsbe2019_05022/matecconf_icsbe2019_05022.html" target="_blank" rel="noopener">Buka Artikel →</a>
+          </div>
+        </div>
+
+        <div class="ref-item">
+          <h4>5. Single-mode and Multimode Optical Fibers: Theoretical Comparison and Performance Analysis</h4>
+          <p class="meta">Cakupan materi: <strong>SMF vs MMF</strong> (G.652 di 1310/1550 nm vs OM3 di 850 nm).</p>
+          <p class="meta">Membahas perbandingan teoretis dan performa antara serat optik <em>Singlemode</em> dan <em>Multimode</em> dari sisi dispersi serta jarak transmisi.</p>
+          <div class="btn-row" style="margin-top:8px;">
+            <a href="https://www.researchgate.net/publication/417169703_Single-mode_and_Multimode_Optical_Fibers_Theoretical_Comparison_and_Performance_Analysis" target="_blank" rel="noopener">Buka Halaman Jurnal →</a>
+          </div>
+        </div>
+
+        <div class="ref-item">
+          <h4>6. IEEE 525 — IEEE Guide for the Design and Installation of Cable Systems</h4>
+          <p class="meta">Cakupan materi: <strong>Standar Instalasi &amp; Keamanan Kabel</strong> (PDF acuan teknis).</p>
+          <p class="meta">Membahas pertimbangan desain instalasi kabel, redaman, kapasitansi, jaket pelindung, serta klausul kabel komunikasi dan serat optik.</p>
+          <div class="btn-row" style="margin-top:8px;">
+            <a href="https://ewh.ieee.org/cmte/substations/scd0/wgd2/IEEE%20525%20-%20standard/IEEE%20525-2007_accepted.pdf" target="_blank" rel="noopener">Unduh PDF Standar →</a>
+          </div>
         </div>
       </section>
 
@@ -1296,7 +1395,7 @@
       const loss = Number(document.getElementById("pLoss").value || 0);
       const total = (len / 100) * loss;
       const ok = len <= batas;
-      const rentangLabel = batas === 100 ? "0 – 100 m (UTP/STP)" : "0 – 500 m (acuan Coaxial 300–500 m)";
+      const rentangLabel = batas === 100 ? "0 – 100 m (Twisted Pair: UTP & STP)" : "0 – 500 m (acuan Coaxial 300–500 m)";
       const selisih = (len - batas).toFixed(1);
       const alasan = ok
         ? `Panjang ${len} m masih berada di dalam rentang layak (${rentangLabel}), sehingga sinyal masih dapat diterima tanpa repeater tambahan.`
